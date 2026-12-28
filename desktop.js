@@ -527,6 +527,7 @@ document.addEventListener("click", async (e) => {
   if (song != null) {
     listening.length = upcoming.length = 0;
     if (audio.muted) setMuted(false);
+    if (!audio.volume) audio.volume = Number((store.volume = 0.28));
     started = true;
 
     return playTrack(Number(song));
@@ -627,7 +628,7 @@ document.addEventListener("click", async (e) => {
       break;
     case "play":
       started = true;
-      if (audio.paused) {
+      if (audio.paused && !audio.loading) {
         beginPlayback();
       } else {
         audio.pause();
@@ -850,7 +851,7 @@ window.addEventListener("resize", () =>
 );
 audio.volume = Number(store.volume || 0.27);
 audio.muted = store.mute === "true";
-for (const event of ["timeupdate", "loadedmetadata", "play", "pause"])
+for (const event of ["timeupdate", "loadedmetadata", "play", "pause", "loading", "error", "playing"])
   audio.addEventListener(event, paintPlayer);
 audio.onended = () => {
   if (store.repeat === "yes") {

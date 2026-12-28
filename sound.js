@@ -2,9 +2,12 @@ let blocked = false;
 function showSound() {
   const b = $("#unlock");
   b.hidden = !blocked;
-  b.textContent = t("♫ Ativar som", "♫ Enable sound");
+  b.textContent = audio.error ? t("♫ Tentar novamente", "♫ Retry playback") : t("♫ Ativar som", "♫ Enable sound");
+  b.title = audio.error?.message || "";
 }
 function attempt() {
+  blocked = false;
+  showSound();
   audio.play().catch((err) => {
     if (err.name === "AbortError") return;
     blocked = true;

@@ -1,4 +1,8 @@
-const audio = $("#audio");
+const audio = new PortfolioAudio($("#audio"), () => {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return null;
+  return (audioCtx ??= new Context());
+});
 let track = songs[Number(store.track)] ? Number(store.track) : 0,
   audioCtx,
   calendarDate = new Date(),
@@ -239,14 +243,16 @@ function speaker() {
 }
 function paintPlayer() {
   if (!$("#play")) return;
-  $("#play").classList.toggle("playing", !audio.paused);
+  $("#play").classList.toggle("playing", !audio.paused || audio.loading);
   $(".cd").classList.toggle("spinning", !audio.paused);
-  $("#elapsed").textContent = time(audio.currentTime);
+  $("#elapsed").textContent = audio.loading ? t("Carregando…", "Loading…") : audio.error ? t("Falha no áudio", "Audio error") : time(audio.currentTime);
   $("#seek").value = audio.currentTime;
   $("#play").setAttribute(
     "aria-label",
-    audio.paused ? t("Tocar", "Play") : t("Pausar", "Pause"),
+    audio.loading ? t("Cancelar", "Cancel") : audio.paused ? t("Tocar", "Play") : t("Pausar", "Pause"),
   );
+  $("#music").dataset.audioMode = audio.mode;
+  $("#music").dataset.audioState = audio.loading ? "loading" : audio.error ? "error" : audio.paused ? "paused" : "playing";
   $("#music").style.setProperty(
     "--progress",
     (100 * audio.currentTime) / (audio.duration || songs[track][3]) + "%",
