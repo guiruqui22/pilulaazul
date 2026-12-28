@@ -1,84 +1,20 @@
 let blocked = false;
-let playbackAttempt = 0, playbackTimer, playbackPending = false;
-let playbackFailure = "";
 function showSound() {
   const b = $("#unlock");
   b.hidden = !blocked;
-  b.textContent = playbackFailure === "gesture"
-    ? t("♫ Ativar som", "♫ Enable sound")
-    : t("♫ Tentar tocar novamente", "♫ Retry playback");
-  b.title = playbackFailure === "gesture"
-    ? t("Toque para permitir a reprodução.", "Tap to allow playback.")
-    : t("A faixa não iniciou. Toque para recarregar.", "The track did not start. Tap to reload.");
+  b.textContent = t("♫ Ativar som", "♫ Enable sound");
 }
-function cancelPlayback() {
-  playbackAttempt++;
-  playbackPending = false;
-  clearTimeout(playbackTimer);
-  blocked = false;
-  playbackFailure = "";
-  showSound();
-}
-function attempt({ reload = false, retried = false } = {}) {
-  const token = ++playbackAttempt;
-  clearTimeout(playbackTimer);
-  blocked = false;
-  playbackFailure = "";
-  playbackPending = true;
-  showSound();
-  if (reload || audio.error) {
-    // A fresh request also recovers from a partial, cached or stalled response.
-    audio.src = songSource(track, true);
-    audio.load();
-  }
-  const initialTime = audio.currentTime;
-  function fail(reason) {
-    if (token !== playbackAttempt) return;
-    clearTimeout(playbackTimer);
-    playbackPending = false;
+function attempt() {
+  audio.play().catch((err) => {
+    if (err.name === "AbortError") return;
     blocked = true;
-    playbackFailure = reason;
     showSound();
     paintPlayer();
-  }
-  function retryOrFail() {
-    if (token !== playbackAttempt) return;
-    if (!retried && !audio.muted) {
-      attempt({ reload: true, retried: true });
-    } else fail("media");
-  }
-  // A pending play() promise alone cannot distinguish slow media from a stall.
-  playbackTimer = setTimeout(() => {
-    if (token !== playbackAttempt) return;
-    if (audio.currentTime > initialTime + 0.05 && !audio.paused) {
-      playbackPending = false;
-      return;
-    }
-    retryOrFail();
-  }, 7000);
-  try {
-    const result = audio.play();
-    Promise.resolve(result).catch((err) => {
-      if (token !== playbackAttempt) return;
-      if (err.name === "AbortError") return;
-      if (err.name === "NotAllowedError") fail("gesture");
-      else retryOrFail();
-    });
-  } catch {
-    retryOrFail();
-  }
+  });
 }
-audio.addEventListener("timeupdate", () => {
-  if ((playbackPending || blocked) && !audio.paused && audio.currentTime > 0.05) {
-    clearTimeout(playbackTimer);
-    playbackPending = false;
-    blocked = false;
-    playbackFailure = "";
-    showSound();
-  }
-});
-audio.addEventListener("pause", () => {
-  if (!playbackPending && !blocked) clearTimeout(playbackTimer);
+audio.addEventListener("playing", () => {
+  blocked = false;
+  showSound();
 });
 function fx(type = "click") {
   if (store.fx === "off" || !window.AudioContext || document.hidden) return;

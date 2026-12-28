@@ -182,7 +182,8 @@ function unfront(w, closed, animated = false) {
 
   if (closed) {
     if (w.id === "music") {
-      cancelPlayback();
+      blocked = false;
+      showSound();
       audio.pause();
     }
     w.remove();
@@ -380,7 +381,7 @@ function sleep(type) {
   $("#buddy").hidden = true;
   menu.hidden = true;
   context.hidden = true;
-  if (type !== "saveScreen") { cancelPlayback(); audio.pause(); }
+  if (type !== "saveScreen") audio.pause();
   if (type === "lock") return showLogin();
   if (type === "off") $("#desktop").inert = true;
   veil.hidden = false;
@@ -526,7 +527,6 @@ document.addEventListener("click", async (e) => {
   if (song != null) {
     listening.length = upcoming.length = 0;
     if (audio.muted) setMuted(false);
-    if (!audio.volume) audio.volume = Number((store.volume = 0.28));
     started = true;
 
     return playTrack(Number(song));
@@ -627,10 +627,9 @@ document.addEventListener("click", async (e) => {
       break;
     case "play":
       started = true;
-      if (audio.paused || blocked || audio.muted) {
+      if (audio.paused) {
         beginPlayback();
       } else {
-        cancelPlayback();
         audio.pause();
       }
       break;
@@ -864,9 +863,8 @@ shell();
 prefs();
 resetIdle();
 setInterval(tick, 1000);
-audio.src = songSource();
+audio.src = "assets/" + songs[track][0] + ".mp3";
 showLogin();
-loadQueue();
 githubUpdate();
 setInterval(githubUpdate, 600000);
 const heartbeat = () => {

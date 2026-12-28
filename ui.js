@@ -194,12 +194,7 @@ function resetMenu() {
 const listening = [],
   upcoming = [];
 function advance(step) {
-  if (store.shuffle !== "yes") {
-    let next = track;
-    do next = (next + step + songs.length) % songs.length;
-    while (!available.has(next));
-    return playTrack(next);
-  }
+  if (store.shuffle !== "yes") return playTrack(track + step);
   if (step < 0) {
     if (listening.length) {
       upcoming.push(track);
@@ -209,7 +204,7 @@ function advance(step) {
   }
   if (!upcoming.length) {
     songs.forEach((_, i) => {
-      if (i !== track && available.has(i)) upcoming.push(i);
+      if (i !== track) upcoming.push(i);
     });
     for (let i = upcoming.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -241,7 +236,7 @@ if ("mediaSession" in navigator) {
     previoustrack: () => advance(-1),
     nexttrack: () => advance(1),
     play: () => attempt(),
-    pause: () => { cancelPlayback(); audio.pause(); },
+    pause: () => audio.pause(),
     seekto: (e) => {
       audio.currentTime = e.seekTime;
     },
@@ -280,7 +275,7 @@ function beginPlayback() {
     audio.volume = Number((store.volume = 0.28));
     if ($("#level")) $("#level").value = audio.volume;
   }
-  attempt({ reload: blocked && playbackFailure !== "gesture" });
+  attempt();
 }
 
 // Keep Start search above the on-screen keyboard without moving the desktop.
