@@ -1,0 +1,1007 @@
+#queue button[data-song]:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#queue button[data-song]:disabled time {
+  font-size: 10px;
+  white-space: normal;
+  max-width: 52px;
+}
+
+/* Control face, shadow and highlight use the 98 system palette. */
+body.secretMode {
+  --bar: 34px;
+  --face98: #c0c0c0;
+  --title98: linear-gradient(90deg, #000080, #1084d0);
+  --raise98:
+    inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px gray,
+    inset 2px 2px #dfdfdf;
+  --inset98:
+    inset 1px 1px gray, inset -1px -1px #fff, inset 2px 2px #000,
+    inset -2px -2px #dfdfdf;
+  --field98: inset 1px 1px gray, inset -1px -1px white;
+  --font98: "MS Sans Serif", Tahoma, Arial, sans-serif;
+  background: teal;
+  cursor: default;
+}
+.secretMode #scene {
+  display: none;
+}
+.secretMode #desktop {
+  color: black;
+  font: 13px var(--font98);
+}
+.secretMode #desktop :is(.win, #portal, #bar, #menu) button {
+  cursor: default;
+}
+.secretMode #desktop button:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -4px;
+}
+#portal {
+  position: fixed;
+  inset: 0 0 var(--bar);
+  z-index: 3;
+  overflow: auto;
+  background: #008080;
+}
+#portal nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, minmax(86px, 1fr));
+  width: max-content;
+  height: min(100%, 746px);
+  padding: 12px 5px;
+}
+#portal nav button {
+  display: flex;
+  width: 98px;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  color: white;
+  line-height: 1.25;
+  justify-content: center;
+}
+.ico98 {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+#portal nav button .ico98 {
+  width: 38px;
+  height: 38px;
+}
+#portal nav button span {
+  max-width: 96px;
+  padding: 1px 3px;
+}
+#portal nav button:is(:focus, :hover) span,
+.secretMode #vault .files button:is(:focus, :hover) span {
+  outline: 1px dotted white;
+  outline-offset: -1px;
+  background: navy;
+  color: white;
+}
+#portal nav button:focus .ico98 {
+  filter: brightness(0.73) saturate(1.6);
+}
+/* Shared system frames, including maximized and inactive windows */
+body.secretMode #desktop #windows .win:not(#home) {
+  color: black;
+  background: var(--face98);
+  border-radius: 0;
+  border: 0;
+  padding: 3px;
+  box-shadow: var(--raise98);
+  backdrop-filter: none;
+  font: 13px var(--font98);
+  animation: none;
+}
+body.secretMode #desktop #windows .win .caption {
+  color: white;
+  background: linear-gradient(90deg, #808080, #b6b6b6);
+  height: 23px;
+  gap: 4px;
+  font: bold 13px var(--font98);
+  text-shadow: none;
+  cursor: default;
+  padding: 2px 2px 2px 3px;
+}
+body.secretMode #desktop #windows .win.focus .caption {
+  background: var(--title98);
+}
+.secretMode #windows .systemMenu .ico98,
+.secretMode #windows .systemMenu .icon {
+  width: 17px;
+  height: 17px;
+  filter: none;
+}
+body.secretMode #desktop #windows .buttons {
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+  align-items: center;
+  gap: 1px;
+  border-radius: 0;
+}
+body.secretMode #desktop #windows .buttons button {
+  color: black;
+  border: 0;
+  font: bold 16px/1 Arial;
+  text-shadow: none;
+  filter: none;
+  width: 19px;
+  height: 17px;
+  background: var(--face98);
+  box-shadow: var(--raise98);
+  border-radius: 0;
+}
+body.secretMode #desktop #windows .buttons button:before,
+body.secretMode #desktop #windows .buttons button:after {
+  display: none;
+}
+body.secretMode #desktop #windows .buttons [data-do="close"] {
+  margin-left: 2px;
+}
+body.secretMode #desktop #windows .buttons [data-do="min"] {
+  font-size: 11px;
+  padding-top: 4px;
+}
+body.secretMode #desktop #windows .buttons [data-do="max"] {
+  font-size: 0;
+}
+body.secretMode #desktop #windows .buttons [data-do="max"]:before {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 7px;
+  filter: none;
+  border: 1px solid black;
+  border-top-width: 3px;
+}
+body.secretMode #desktop #windows .buttons button:active {
+  box-shadow: var(--inset98);
+}
+body.secretMode #desktop #windows .win .inside {
+  border: 0;
+  border-radius: 0;
+  margin: 2px 0 0;
+  box-shadow: none;
+  background: var(--face98);
+  color: black;
+  font: 13px/1.38 var(--font98);
+  scrollbar-color: auto;
+}
+body.secretMode #desktop #windows .win .inside .btn,
+#desktop #welcome98 footer button,
+.toolStrip98 button,
+.secretMode #prank .dismiss {
+  background: var(--face98);
+  box-shadow: var(--raise98);
+  border: 0;
+  color: black;
+  text-shadow: none;
+  font: 13px var(--font98);
+  padding: 5px 11px;
+  min-height: 27px;
+  border-radius: 0;
+}
+body.secretMode #desktop #windows .win .inside .btn:active,
+#desktop #welcome98 footer button:active,
+.toolStrip98 button:is(:active, [aria-pressed="true"]) {
+  box-shadow: var(--inset98);
+}
+/* Welcome to Area 07 */
+#desktop #windows #welcome98 {
+  width: min(596px, 77vw);
+  resize: none;
+}
+#desktop #windows #welcome98 .inside {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+#desktop #windows #welcome98 .inside > * {
+  flex-shrink: 0;
+}
+#desktop #welcome98 .splash98 {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 26px;
+  min-height: 106px;
+  background:
+    linear-gradient(107deg, #fff 10%, #e6f7fff5 36%, #c5e8ff44 92%),
+    url(assets/lake.webp) 30% 32% / cover;
+  border: 1px solid white;
+  border-bottom: 1px solid #669ab7;
+}
+.splash98 .flag98 {
+  width: 105px;
+  height: 78px;
+  filter: drop-shadow(2px 3px 0 #4579a960);
+}
+.splash98 div {
+  font:
+    52px/0.96 Arial,
+    sans-serif;
+  color: navy;
+  letter-spacing: -3.3px;
+  white-space: nowrap;
+}
+.splash98 b {
+  color: black;
+  font-weight: 700;
+  margin-right: -8px;
+}
+.splash98 small {
+  display: block;
+  font:
+    italic 20px/1.16 Arial,
+    sans-serif;
+  color: #062961;
+  letter-spacing: 0;
+}
+.body98 {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  background: white;
+  min-height: 265px;
+  flex: 1;
+}
+.body98 nav {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: linear-gradient(155deg, #0c2e9b, #000080 58%, #14299b);
+  padding: 21px 0 28px;
+  gap: 2px;
+}
+.body98 nav button {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  gap: 10px;
+  color: #fff;
+  text-align: left;
+  font: bold 14px var(--font98);
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+}
+.body98 nav button:is(:hover, :focus-visible) {
+  background: #4267c1;
+  border-color: #82b1ff #36539b #00144f;
+}
+.body98 nav .ico98 {
+  width: 24px;
+  height: 24px;
+}
+.body98 section {
+  padding: 20px 21px 13px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.body98 section h2 {
+  font: bold 19px var(--font98);
+  margin: 0;
+  color: navy;
+}
+.body98 img {
+  width: min(246px, 100%);
+  display: block;
+  margin: 7px auto 2px;
+}
+.body98 p {
+  font: 14px/1.32 var(--font98);
+  max-width: 275px;
+  margin: 3px auto;
+  color: #111;
+}
+#desktop #welcome98 footer {
+  border-top: 1px solid #808080;
+  box-shadow: inset 0 1px #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+}
+#desktop #welcome98 footer label {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#desktop #welcome98 input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: white;
+  box-shadow: var(--inset98);
+  border: none;
+  display: grid;
+  place-content: center;
+}
+#desktop #welcome98 input:checked:after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 3px;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-1px) rotate(-45deg);
+}
+#desktop #welcome98 footer .default98 {
+  min-width: 80px;
+  outline: 1px solid black;
+}
+/* The Start bar and vertical menu banner. */
+body.secretMode #desktop #bar {
+  background: var(--face98);
+  color: black;
+  box-shadow: inset 0 1px white;
+  border-top: 1px solid #dfdfdf;
+  backdrop-filter: none;
+  padding: 3px;
+  gap: 4px;
+}
+body.secretMode #desktop #bar button {
+  background: transparent;
+  filter: none;
+  border: 0;
+  color: black;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  font: 13px var(--font98);
+  height: 100%;
+}
+body.secretMode #desktop #bar #start {
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin: 0;
+  padding: 3px 6px 3px 4px;
+  gap: 3px;
+  background: var(--face98);
+  font-weight: bold;
+  box-shadow: var(--raise98);
+}
+body.secretMode #desktop #bar #start:after {
+  display: none;
+}
+#start .flag98 {
+  width: 24px;
+  height: 21px;
+}
+.secretMode #bar .quick {
+  padding: 0 5px;
+  height: 100%;
+  border-right: 1px solid #808080;
+  border-left: 1px solid white;
+}
+.secretMode #bar .quick button {
+  width: 27px;
+  display: grid;
+  place-items: center;
+}
+.secretMode #desktop #bar .ico98,
+.secretMode #desktop #tray .icon {
+  width: 18px;
+  height: 18px;
+}
+.secretMode #desktop #tasks {
+  height: 100%;
+  padding: 0 1px;
+  gap: 3px;
+  flex: 1;
+}
+body.secretMode #desktop #bar #tasks button {
+  box-shadow: var(--raise98);
+  padding: 2px 7px;
+  gap: 5px;
+  opacity: 1;
+}
+body.secretMode #desktop #bar #tasks button.active,
+body.secretMode #desktop #bar #start[aria-expanded="true"] {
+  box-shadow: var(--inset98);
+  font-weight: bold;
+  background: repeating-conic-gradient(#dfdfdf 0 25%, #fff 0 50%) 0 0/2px 2px;
+}
+.secretMode #desktop #bar #tray {
+  background: none;
+  box-shadow: var(--field98);
+  border: 0;
+  padding: 2px 4px;
+}
+.secretMode #desktop #bar #tray button {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12px;
+}
+body.secretMode #desktop #bar :is(.quick, #tray) button:hover {
+  box-shadow: var(--raise98);
+}
+body.secretMode #desktop #menu:not([hidden]) {
+  display: flex;
+  align-items: stretch;
+  position: fixed;
+  left: 2px;
+  bottom: var(--bar);
+  max-height: calc(100dvh - var(--bar));
+  width: min(251px, 96vw);
+  padding: 3px;
+  gap: 0;
+  background: var(--face98);
+  backdrop-filter: none;
+  box-shadow: var(--raise98);
+  border: 0;
+  border-radius: 0;
+}
+.side98 {
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 6px 2px;
+  color: white;
+  font: 22px/1 Arial;
+  background: linear-gradient(#0b56e9, navy 65%);
+}
+.links98 {
+  flex: 1;
+  overflow: auto;
+}
+#desktop .links98 button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 5px 10px;
+  gap: 11px;
+  text-align: left;
+  min-height: 40px;
+}
+.links98 button:hover,
+.links98 button:focus-visible {
+  background: navy;
+  color: white;
+}
+.links98 hr {
+  border-top: 1px solid gray;
+  border-bottom: 1px solid white;
+  margin: 3px 1px;
+}
+.links98 .ico98 {
+  width: 29px;
+  height: 29px;
+}
+/* Explorer, Paint and the accessories */
+.secretMode #desktop #windows #vault .inside {
+  padding: 0;
+}
+.folderTools98,
+.toolStrip98,
+.path98,
+.status98 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+}
+.folderTools98 button {
+  border: 1px solid transparent;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.folderTools98 button:hover {
+  border: 1px outset white;
+}
+.path98 {
+  border-top: 1px solid gray;
+  box-shadow: inset 0 1px white;
+  padding: 5px 4px;
+}
+.path98 span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  padding: 4px 7px;
+  box-shadow: var(--inset98);
+}
+.path98 .ico98,
+.folderTools98 .ico98 {
+  width: 17px;
+  height: 17px;
+}
+.secretMode #vault .files {
+  margin: 0;
+  padding: 10px 4px;
+  gap: 4px;
+  background: #fff;
+  box-shadow: var(--inset98);
+}
+.secretMode #vault .files button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-direction: column;
+  box-shadow: none;
+  min-height: 70px;
+}
+.secretMode #vault .files button:hover {
+  background: none;
+}
+.secretMode #vault .files span {
+  padding: 1px 2px;
+}
+.secretMode #vault .files.list98 {
+  grid-template-columns: 1fr;
+}
+.secretMode #vault .files.list98 button {
+  flex-direction: row;
+  min-height: 22px;
+  text-align: left;
+  padding: 2px 5px;
+}
+.list98 .ico98 {
+  width: 19px;
+  height: 19px;
+}
+.secretMode #vault .classified {
+  background: #ffffe1;
+  box-shadow: var(--field98);
+  border: 0;
+  min-height: 52px;
+  margin-top: 3px;
+  padding: 8px;
+  font: 13px/1.4 var(--font98);
+}
+.status98 {
+  box-shadow: var(--field98);
+  justify-content: space-between;
+  padding: 5px 7px;
+  margin-top: 2px;
+}
+.status98 span {
+  border-left: 1px solid gray;
+  padding-left: 12px;
+}
+.secretMode #desktop #windows #paint .inside {
+  padding: 3px 7px;
+}
+.toolStrip98 {
+  padding: 2px 0 7px;
+}
+.secretMode .pixelSheet {
+  box-shadow:
+    var(--inset98),
+    0 0 0 6px #808080;
+  cursor: crosshair;
+  width: min(94%, 44dvh, 320px);
+}
+.secretMode .ink {
+  gap: 3px;
+  padding-bottom: 4px;
+}
+.secretMode .ink button {
+  border: 0;
+  box-shadow: var(--inset98);
+  border-radius: 0;
+}
+.secretMode .ink button[aria-pressed="true"] {
+  outline: 2px dotted #000;
+  outline-offset: 1px;
+  transform: none;
+}
+.secretMode #paint small {
+  display: block;
+  padding: 4px;
+  box-shadow: var(--field98);
+}
+.secretMode #desktop #windows #stars .inside {
+  background: #000020;
+  color: #fff;
+}
+.secretMode .skyCard button {
+  font: bold 13px monospace;
+  border-radius: 0;
+  background: navy;
+  box-shadow: none;
+}
+.secretMode .skyCard button.lit {
+  background: yellow;
+  color: black;
+}
+.secretMode #desktop #windows :is(#awards, #notes) .inside {
+  padding: 0;
+}
+.secretMode #desktop #awards .achHead {
+  background: var(--face98);
+  color: black;
+  font-size: 14px;
+  text-shadow: none;
+}
+.secretMode #desktop #awards .achNav {
+  background: none;
+  border-top: 1px solid white;
+  border-bottom: 1px solid gray;
+}
+.secretMode #desktop #awards details {
+  background: white;
+  border-radius: 0;
+  border: none;
+  box-shadow: var(--field98);
+}
+.secretMode #desktop #awards .won {
+  background: #ffffcc;
+}
+.secretMode #desktop #windows #notes :is(.noteTools, .noteStatus) {
+  background: var(--face98);
+  color: black;
+  border-color: gray;
+}
+.secretMode #desktop #windows #terminal .inside {
+  background: #000;
+  color: #fff;
+  font: 14px monospace;
+}
+.secretMode #desktop #windows #music .inside {
+  background: #152131;
+  color: white;
+}
+.secretMode #desktop #context {
+  border-radius: 0;
+  background: var(--face98);
+  box-shadow: var(--raise98);
+  border: 0;
+}
+.secretMode #desktop #context button:hover {
+  background: navy;
+  color: white;
+  border: 1px solid navy;
+  box-shadow: none;
+}
+body.secretMode #prize {
+  background: #ffffdf;
+  border: 1px solid black;
+  box-shadow: 2px 2px #0006;
+  border-radius: 0;
+  padding: 9px;
+  left: auto;
+  right: 7px;
+  max-width: 94vw;
+  color: black;
+  font: 13px var(--font98);
+  bottom: calc(var(--bar) + 6px);
+}
+body.secretMode #prize img {
+  width: 32px;
+  height: 32px;
+}
+body.secretMode #prank.blue {
+  background: #0000a8;
+  color: white;
+  font:
+    18px/1.45 "Lucida Console",
+    monospace;
+}
+.secretMode .stopBox b {
+  display: table;
+  margin: 0 auto;
+  color: navy;
+  background: silver;
+}
+.secretMode #prank.bug {
+  background: #00808080;
+}
+.secretMode #prank.bug :is(section, .runaway div) {
+  background: silver;
+  color: black;
+  box-shadow: var(--raise98);
+  border-radius: 0;
+  border: 0;
+  padding: 3px;
+}
+.secretMode #prank.bug section b {
+  background: var(--title98);
+  font: bold 14px var(--font98);
+}
+.secretMode #prank .dismiss {
+  padding: 9px 18px;
+}
+@media (max-width: 810px) {
+  body.secretMode {
+    --bar: 40px;
+  }
+  #portal nav {
+    width: 100%;
+    height: auto;
+    padding: 6px 0;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 76px 76px;
+  }
+  #portal nav button {
+    width: 100%;
+    min-width: 0;
+    font: 12px var(--font98);
+    gap: 4px;
+  }
+  #portal nav button span {
+    overflow-wrap: anywhere;
+  }
+  #portal nav button .ico98 {
+    width: 32px;
+    height: 32px;
+  }
+  #desktop #windows #welcome98 {
+    width: min(96vw, 530px) !important;
+    max-height: calc(100% - 162px);
+  }
+  .secretMode #desktop #windows .win .caption {
+    height: 28px;
+  }
+  body.secretMode #desktop #windows .buttons button {
+    width: 27px;
+    height: 22px;
+  }
+  #desktop #welcome98 .splash98 {
+    padding: 10px 12px;
+    gap: 8px;
+    min-height: 78px;
+  }
+  .splash98 .flag98 {
+    width: 19%;
+    height: auto;
+  }
+  .splash98 div {
+    font-size: min(9.6vw, 40px);
+    letter-spacing: -2px;
+  }
+  .splash98 small {
+    font-size: 15px;
+  }
+  .body98 {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 0;
+  }
+  .body98 section {
+    padding: 14px 10px 10px;
+    flex: 1;
+  }
+  .body98 section h2 {
+    font-size: 17px;
+  }
+  .body98 p {
+    font-size: 13px;
+  }
+  .body98 img {
+    width: min(60%, 196px);
+    margin: 6px auto 2px;
+  }
+  .body98 nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 5px;
+    gap: 0;
+  }
+  .body98 nav button {
+    font-size: 12px;
+    padding: 6px 4px;
+    gap: 5px;
+  }
+  .body98 nav .ico98 {
+    width: 20px;
+    height: 20px;
+  }
+  #desktop #welcome98 footer {
+    padding: 7px;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: end;
+  }
+  #desktop #welcome98 footer label {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #desktop #welcome98 footer button {
+    font-size: 12px;
+    padding: 6px 7px;
+  }
+  #desktop #welcome98 footer .default98 {
+    min-width: 58px;
+  }
+  .secretMode #desktop #tasks span {
+    display: block;
+  }
+  .secretMode #desktop #bar #tray button {
+    padding: 0 3px;
+  }
+  .secretMode #desktop #bar .quick {
+    display: none;
+  }
+  .secretMode #desktop #bar #start {
+    font-size: 12px;
+  }
+}
+@media (max-width: 810px) and (max-height: 646px) {
+  #desktop #windows #welcome98 {
+    max-height: calc(100% - 8px);
+  }
+  .body98 img {
+    width: min(36%, 125px);
+  }
+  .body98 section {
+    padding-block: 10px;
+  }
+}
+@media (max-height: 475px) {
+  #desktop #windows #welcome98 .splash98 {
+    min-height: 58px;
+    padding-block: 4px;
+  }
+  .splash98 div {
+    font-size: 31px;
+  }
+  .splash98 .flag98 {
+    height: 49px;
+  }
+  .body98 img {
+    width: 106px;
+  }
+  .body98 section {
+    padding: 7px;
+  }
+  .body98 {
+    display: grid;
+    min-height: 0;
+  }
+  .body98 nav {
+    display: flex;
+    padding: 4px;
+  }
+  .body98 nav button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+body.secretMode #desktop #menu:not([hidden]) {
+  flex-direction: row;
+}
+body.secretMode .flutter,
+body.secretMode .droplet {
+  display: none;
+}
+#desktop #welcome98 footer {
+  background: var(--face98);
+  color: #000;
+}
+#desktop #welcome98 .body98 img {
+  aspect-ratio: 3/2;
+  height: auto;
+}
+.secretMode #desktop #windows #welcome98 .inside {
+  margin: 0;
+}
+.secretMode #windows #vault .files .ico98 {
+  width: 32px;
+  height: 32px;
+}
+.secretMode #windows #vault .files.list98 .ico98 {
+  width: 18px;
+  height: 18px;
+}
+.secretMode #desktop #context button {
+  border-radius: 0;
+}
+.secretMode #desktop #bar #tray [data-do="mute"] {
+  color: #ffff30;
+}
+.secretMode #desktop #bar #tray [data-do="mute"] svg {
+  stroke: black;
+  stroke-width: 1;
+}
+.secretMode #desktop #bar #tray [data-do="mute"] svg path:last-child {
+  stroke: #000;
+}
+body.secretMode #desktop #windows #calc #result {
+  border: 0;
+  background: white;
+  border-radius: 0;
+  box-shadow: var(--inset98);
+  font: 22px monospace;
+}
+body.secretMode #desktop #windows #calc .keys button.btn {
+  background: var(--face98);
+  font: bold 17px var(--font98);
+  color: navy;
+}
+body.secretMode #desktop #windows #calc .keys button.btn:nth-child(4n),
+body.secretMode #desktop #windows #calc .keys button.btn:first-child {
+  color: #ad0000;
+}
+body.secretMode #desktop #windows #calendar .days {
+  background: white;
+  padding: 4px;
+  box-shadow: var(--inset98);
+}
+body.secretMode #desktop #windows #calendar .today {
+  background: navy;
+  color: white;
+  text-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+.secretMode #desktop #calendar .row h2 {
+  font: bold 14px var(--font98);
+  color: black;
+}
+.secretMode #desktop #music.focus .inside {
+  box-shadow: var(--inset98);
+  padding: 2px;
+}
+.secretMode #desktop #music.focus :is(.controls, .now, #queue) {
+  background: #151e28;
+  border-radius: 0;
+}
+@media (max-width: 810px) {
+  .secretMode #desktop #welcome98 .body98 img {
+    width: min(58%, 183px);
+  }
+  body.secretMode #prize {
+    bottom: auto;
+    top: 5px;
+    right: 6px;
+    max-width: 70vw;
+    background: #ffffdd;
+  }
+  #desktop #welcome98 footer button {
+    min-height: 30px;
+  }
+}
+@media (max-height: 646px) {
+  .secretMode #desktop #welcome98 .body98 img {
+    width: 114px;
+  }
+}
+@media (max-width: 810px) and (min-height: 760px) {
+  body.secretMode:has(#welcome98:not([hidden])) #prize {
+    top: 164px;
+    right: 50%;
+    transform: translateX(50%);
+    width: max-content;
+  }
+}
+@media (max-width: 366px) {
+  #desktop #welcome98 footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #desktop #welcome98 footer label {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 810px) and (max-height: 759px) {
+  body.secretMode #prize {
+    top: auto;
+    bottom: calc(var(--bar) + 3px);
+    font-size: 12px;
+    max-width: 95vw;
+    padding: 5px 7px;
+  }
+  body.secretMode #prize img {
+    width: 22px;
+    height: 22px;
+  }
+}

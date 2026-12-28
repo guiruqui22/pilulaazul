@@ -69,6 +69,10 @@ function signIn() {
       $("#desktop").inert = false;
       if (firstEntry) {
         scrollTo(0, 0);
+        if (new URLSearchParams(location.search).get("area") === "07") {
+          enterPortal();
+          return;
+        }
         $("#home .navigator button")?.focus({
           preventScroll: true,
           focusVisible: false,

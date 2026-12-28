@@ -1,4 +1,37 @@
 const audio = $("#audio");
+// Extra files may be present in the static site but absent from a local export.
+// Keep the same queue indexes in both copies, even in shuffle mode.
+const available = new Set([0, 1, 2, 3]);
+async function loadQueue() {
+  const results = await Promise.all(
+    songs.slice(4).map(async ([id], i) => {
+      try {
+        const r = await fetch("assets/" + id + ".mp3", { method: "HEAD" });
+        return r.ok && !r.headers.get("content-type")?.includes("text/html")
+          ? i + 4
+          : -1;
+      } catch {
+        return -1;
+      }
+    }),
+  );
+  for (const i of results) if (i >= 0) available.add(i);
+  if (!available.has(track)) {
+    track = 0;
+    audio.src = "assets/" + songs[track][0] + ".mp3";
+    mediaInfo();
+    if (started && !audio.muted) attempt();
+  }
+  if ($("#music")) {
+    refresh("music");
+    adjustPlayer();
+  }
+}
+function queueRow([id, name, artist, duration], i) {
+  const disabled = !available.has(i);
+  const note = disabled ? t("MP3 ausente", "MP3 missing") : time(duration);
+  return `<button data-song="${i}" ${disabled ? "disabled" : ""} class="${i === track ? "current" : ""}"><span>${String(i + 1).padStart(2, "0")}</span><span>${name}<small>${artist}</small></span><time>${note}</time></button>`;
+}
 let track = songs[Number(store.track)] ? Number(store.track) : 0,
   audioCtx,
   calendarDate = new Date(),
@@ -13,13 +46,17 @@ const ident = (store.visitor ||=
 let bookClient;
 async function api(action = "check", fields = {}) {
   try {
-    bookClient ||= import("./firebase-book.js").then((m) => m.connectBook(store))
-      .catch((error) => {bookClient = undefined; throw error;});
+    bookClient ||= import("./firebase-book.js")
+      .then((m) => m.connectBook(store))
+      .catch((error) => {
+        bookClient = undefined;
+        throw error;
+      });
     stats = await (await bookClient).request(action, ident, fields);
     renderBook();
   } catch (error) {
     if (action === "check") {
-      stats = {...stats, unavailable:true};
+      stats = { ...stats, unavailable: true };
       renderBook();
     }
     throw error;
@@ -29,7 +66,11 @@ function renderBook() {
   for (const e of all(".stats")) e.textContent = visitors();
   for (const e of all(".hitCounter")) e.innerHTML = counterDigits();
   for (const e of all(".posts")) {
-    const key = locale() + ":" + Boolean(stats.unavailable) + ":" +
+    const key =
+      locale() +
+      ":" +
+      Boolean(stats.unavailable) +
+      ":" +
       (stats.posts || []).map((p) => p.key || p.now).join(",");
     if (e.dataset.key !== key) {
       e.innerHTML = messages();
@@ -38,10 +79,16 @@ function renderBook() {
   }
 }
 const visitors = () =>
-  [Number.isFinite(stats.online) ? stats.online + " online" : "",
-   Number.isFinite(stats.visits) ? stats.visits + " " + t("visitas", "visits") : ""].filter(Boolean).join("  ·  ");
+  [
+    Number.isFinite(stats.online) ? stats.online + " online" : "",
+    Number.isFinite(stats.visits)
+      ? stats.visits + " " + t("visitas", "visits")
+      : "",
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
 const counterDigits = () =>
-  Number.isFinite(stats.visits)
+  Number.isSafeInteger(stats.visits)
     ? `<span>${t("Visitas", "Visits")}</span> <b>${String(stats.visits)
         .padStart(6, "0")
         .split("")
@@ -50,7 +97,17 @@ const counterDigits = () =>
     : "";
 const messages = () =>
   !stats.posts?.length
-    ? `<p class="bookEmpty">${stats.unavailable ? t("Livro de visitas temporariamente indisponível.", "Guestbook temporarily unavailable.") : t("O livro está em branco. Deixe o primeiro recado!", "Be the first to sign the guestbook!")}</p>`
+    ? `<p class="bookEmpty">${
+        stats.unavailable
+          ? t(
+              "Livro de visitas temporariamente indisponível.",
+              "Guestbook temporarily unavailable.",
+            )
+          : t(
+              "O livro está em branco. Deixe o primeiro recado!",
+              "Be the first to sign the guestbook!",
+            )
+      }</p>`
     : stats.posts
         .map(
           (p) =>
@@ -231,7 +288,7 @@ function player() {
  <div class="mixer"><label>Volume <input id="level" type="range" max="1" step=".01" value="${audio.volume}"></label>
  <button data-do="shuffle" aria-label="${t("Aleatório", "Shuffle")}" title="${t("Aleatório", "Shuffle")}" aria-pressed="${store.shuffle === "yes"}">${mark("shuffle")}</button>
  <button data-do="repeat" aria-label="${t("Repetir faixa", "Repeat track")}" title="${t("Repetir faixa", "Repeat track")}" aria-pressed="${store.repeat === "yes"}">${mark("repeat")}</button></div>
- ${songs.map((a, i) => `<button data-song="${i}" class="${i === track ? "current" : ""}"><span>${String(i + 1).padStart(2, "0")}</span><span>${a[1]}<small>${a[2]}</small></span><time>${time(a[3])}</time></button>`).join("")}
+ ${songs.map(queueRow).join("")}
  ${link("https://open.spotify.com/playlist/5tHLi307wjZY2ePmVQSgkG", t("Abrir playlist no Spotify", "Open Spotify playlist") + " " + mark("external", 14))}</div>`;
 }
 function speaker() {

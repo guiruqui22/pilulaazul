@@ -217,12 +217,6 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
   enterCode(symbol);
 });
-function portalMarkup() {
-  return `<div class="orbit" aria-hidden="true"></div><div class="portalBase">
- <h2>${t("Área", "Area")} <b>07</b></h2>
- <nav>${launch("vault")}${secretButton("xp", document.body.classList.contains("xp") ? "Aero.theme" : "Luna.theme", 1)}${launch("stars")}${launch("paint")}${secretButton("blue", "STOP_07.sys", 0)}${launch("awards")}</nav>
- <button class="backAero" data-extra="leave">← ${t("Voltar ao portfólio", "Back to portfolio")}</button></div>`;
-}
 function enterPortal() {
   if (inPortal) return;
   $("#buddy").hidden = true;
@@ -238,19 +232,38 @@ function enterPortal() {
   }
   inPortal = true;
   document.body.classList.add("secretMode");
-  $("#portal").innerHTML = portalMarkup();
+  $("#portal").innerHTML = classicDesktop();
   $("#portal").hidden = false;
+  classicOpen.clear();
+  drawShellBars();
+  if (store.first98 !== "off") {
+    const welcome = openApp("welcome98");
+    welcome
+      .querySelector(".body98 img")
+      .addEventListener("load", () => layout(welcome), { once: true });
+  }
   tasks();
 }
 function leavePortal() {
   if (!inPortal) return;
   inPortal = false;
   $("#portal").hidden = true;
+  $("#portal").replaceChildren();
+  $("#welcome98")?.remove();
+  $("#buddy").hidden = true;
+  drawShellBars();
   document.body.classList.remove("secretMode");
   for (const w of all(".win:not([hidden])")) {
     w.hidden = true;
     w.classList.remove("focus");
   }
+  for (const k of classicOpen) {
+    const node = document.getElementById(k);
+    if (!node) continue;
+    if (["paint", "stars", "vault", "awards"].includes(k)) refresh(k);
+    else node.querySelector(".systemMenu").innerHTML = art(apps[k][0]);
+  }
+  classicOpen.clear();
   const windows = returnWindows.filter((w) => w.isConnected);
   windows.forEach((w) => {
     w.hidden = false;
@@ -276,10 +289,11 @@ function toggleXP() {
 }
 function syncSecrets() {
   document.body.classList.toggle("xp", store.desktopTheme === "xp");
-  if (inPortal) $("#portal").innerHTML = portalMarkup();
+  if (inPortal) $("#portal").innerHTML = classicDesktop();
   $("#start").setAttribute("data-label", t("iniciar", "start"));
 }
 function vault() {
+  if (inPortal) return classicFolder();
   return `<div class="folderPath">${art("vault")} 07 &nbsp; › &nbsp; Felipe &nbsp; › &nbsp; ${title("vault")}</div>
  <div class="files">${[
    ["note", "leia_me.txt", 9],
@@ -299,9 +313,9 @@ function fakeError(kind) {
   award(kind);
   screen.className = kind;
   screen.innerHTML = blue
-    ? `<div class="stopBox"><b>pilulaazul 7</b><h2>:(</h2>
+    ? `<div class="stopBox"><b>${inPortal ? "Windows" : "pilulaazul 7"}</b>${inPortal ? "" : "<h2>:(</h2>"}
  <p>${t("O sistema encontrou um excesso de nostalgia e precisou parar.", "The system encountered a nostalgia overload and had to stop.")}</p>
- <p>*** STOP 0x00002007<br>*** AERO_GLASS_OVERFLOW</p>
+ <p>${inPortal ? "0028:C0000007 · VXD NOSTALGIA(07)" : "*** STOP 0x00002007<br>*** AERO_GLASS_OVERFLOW"}</p>
  <p>${t("É uma pegadinha. Seus arquivos estão intactos.", "Just a prank. Your files are safe.")}</p></div>`
     : `<div class="runaway" aria-hidden="true">${Array.from({ length: 13 }, (_, i) => `<div style="--i:${i}">${art(12)} peixe_${i + 1}.exe</div>`).join("")}</div>
  <section><b>fotos_da_festa.exe</b><div>${art(12)}<h2>${t("O aquário vazou!", "The tank sprang a leak!")}</h2>
@@ -371,7 +385,7 @@ let pixels = /^[0-8]{256}$/.test(store.pixelArt)
   brush = 2;
 const undoStack = [];
 function paintPage() {
-  return `<div class="ink">${ink.map((c, i) => `<button aria-label="${c}" data-ink="${i}" style="background:${c}" aria-pressed="${brush === i}"></button>`).join("")}</div>
+  return `${inPortal ? `<div class="toolStrip98"><button data-tool="pencil" aria-pressed="true">${t("Lápis", "Pencil")}</button><button data-tool="fill" aria-pressed="false">${t("Balde", "Fill")}</button><button data-tool="erase" aria-pressed="false">${t("Borracha", "Eraser")}</button></div>` : ""}<div class="ink">${ink.map((c, i) => `<button aria-label="${c}" data-ink="${i}" style="background:${c}" aria-pressed="${brush === i}"></button>`).join("")}</div>
  <canvas class="pixelSheet" width="320" height="320" aria-label="Pixel Paint"></canvas>
  <div class="paintTools">${secretButton("undo", t("Desfazer", "Undo"))}${secretButton("clearPaint", t("Limpar", "Clear"))}${secretButton("export", "PNG ↓")}</div>
  <small>${t("O desenho fica salvo neste navegador.", "Saved in this browser.")}</small>`;
@@ -395,7 +409,32 @@ function initPaint(w) {
     });
   }
   draw();
-  let prev;
+  let prev,
+    tool = "pencil";
+  const strip = w.querySelector(".toolStrip98");
+  if (strip)
+    strip.onclick = (ev) => {
+      const choice = ev.target.closest("[data-tool]");
+      if (!choice) return;
+      tool = choice.dataset.tool;
+      strip
+        .querySelectorAll("button")
+        .forEach((btn) => btn.setAttribute("aria-pressed", btn === choice));
+    };
+  function fill(index) {
+    const base = pixels[index],
+      pending = [index];
+    if (base === brush) return;
+    while (pending.length) {
+      const p = pending.pop();
+      if (pixels[p] !== base) continue;
+      pixels[p] = brush;
+      if (p % 16) pending.push(p - 1);
+      if (p % 16 < 15) pending.push(p + 1);
+      if (p >= 16) pending.push(p - 16);
+      if (p < 240) pending.push(p + 16);
+    }
+  }
   function trace(e) {
     if (!canvas.hasPointerCapture(e.pointerId)) return;
     const box = canvas.getBoundingClientRect();
@@ -405,13 +444,20 @@ function initPaint(w) {
       prev = null;
       return;
     }
+    if (tool === "fill") {
+      if (e.type === "pointerdown") {
+        fill(x + 16 * y);
+        draw();
+      }
+      return;
+    }
     const [a, b] = prev || [x, y],
       d = Math.max(Math.abs(x - a), Math.abs(y - b), 1);
     for (let j = 0; j <= d; j++)
       pixels[
         Math.round(a + ((x - a) * j) / d) +
           16 * Math.round(b + ((y - b) * j) / d)
-      ] = brush;
+      ] = tool === "erase" ? 0 : brush;
     prev = [x, y];
     draw();
   }

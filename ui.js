@@ -194,7 +194,12 @@ function resetMenu() {
 const listening = [],
   upcoming = [];
 function advance(step) {
-  if (store.shuffle !== "yes") return playTrack(track + step);
+  if (store.shuffle !== "yes") {
+    let next = track;
+    do next = (next + step + songs.length) % songs.length;
+    while (!available.has(next));
+    return playTrack(next);
+  }
   if (step < 0) {
     if (listening.length) {
       upcoming.push(track);
@@ -204,7 +209,7 @@ function advance(step) {
   }
   if (!upcoming.length) {
     songs.forEach((_, i) => {
-      if (i !== track) upcoming.push(i);
+      if (i !== track && available.has(i)) upcoming.push(i);
     });
     for (let i = upcoming.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));

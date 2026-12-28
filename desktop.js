@@ -22,6 +22,14 @@ function layout(w) {
   const width = desk.clientWidth,
     height = desk.clientHeight;
   if (w.id === "home") return;
+  if (inPortal && w.id === "welcome98" && width <= 810) {
+    const offset = height > 605 ? 154 : 0;
+    return pos(
+      w,
+      (width - w.offsetWidth) / 2,
+      offset + (height - offset - w.offsetHeight) / 2,
+    );
+  }
   if (w.id === "music")
     pos(
       w,
@@ -44,6 +52,8 @@ function refresh(k) {
     watchBlog();
     return;
   }
+  const icon = w.querySelector(".systemMenu");
+  if (icon) icon.innerHTML = inPortal ? ico98(k) : art(apps[k][0]);
   if (k === "paint") initPaint(w);
   if (k === "fish") initTank(w.querySelector("canvas"));
   if (k === "game" || k === "breaker") setupGame(k);
@@ -60,6 +70,11 @@ function refresh(k) {
 }
 function front(w) {
   if (w.id === "home" && inPortal) leavePortal();
+  if (inPortal) {
+    classicOpen.add(w.id);
+    const icon = w.querySelector(".systemMenu");
+    if (icon && !icon.querySelector(".ico98")) icon.innerHTML = ico98(w.id);
+  }
   const restoring = w.hidden;
   w.hidden = false;
   if (restoring) {
@@ -103,6 +118,13 @@ function openApp(k) {
     }
     if (k === "book") api().catch(() => {});
   }
+  if (
+    inPortal &&
+    !classicOpen.has(k) &&
+    ["vault", "paint", "awards", "stars"].includes(k) &&
+    w.hidden
+  )
+    refresh(k);
   front(w);
   if (k === "home") jump("intro");
   if (k === "terminal") $("#shell input").focus();
@@ -112,9 +134,10 @@ function tasks() {
   const tasksHost = $("#tasks");
   const offset = tasksHost.scrollLeft;
   tasksHost.innerHTML = names()
+    .filter((k) => !inPortal || classicOpen.has(k))
     .map(
       (k) =>
-        `<button class="${$("#" + k).hidden ? "low" : ""} ${$("#" + k).classList.contains("focus") ? "active" : ""}" data-task="${k}" title="${title(k)}">${art(apps[k][0])}<span>${title(k)}</span></button>`,
+        `<button class="${$("#" + k).hidden ? "low" : ""} ${$("#" + k).classList.contains("focus") ? "active" : ""}" data-task="${k}" title="${title(k)}">${inPortal ? ico98(k) : art(apps[k][0])}<span>${title(k)}</span></button>`,
     )
     .join("");
   tasksHost.scrollLeft = offset;
@@ -184,6 +207,22 @@ function maximize(w) {
   );
   if (!w.classList.contains("max")) pos(w, w.offsetLeft, w.offsetTop);
 }
+function drawShellBars() {
+  menu.hidden = true;
+  if (inPortal) {
+    $("#bar").innerHTML = classicBar();
+    menu.innerHTML = classicMenu();
+    tick();
+    return;
+  }
+  $("#bar").innerHTML =
+    `<button id="start" data-do="start" aria-controls="menu" aria-expanded="${!menu.hidden}" title="${t("Iniciar", "Start")}">${art(15)}</button>
+ <div class="quick">${["home", "music", "settings"].map((k) => `<button data-go="${k}" title="${title(k)}">${art(apps[k][0])}</button>`).join("")}</div>
+ <div id="tasks"></div><div id="tray"><button class="clipLaunch" data-do="clippy" aria-controls="buddy" title="${t("Chamar o Clippy", "Call Clippy")}" aria-label="Clippy">${art("clippy")}</button><button class="trayStar" data-go="awards" aria-label="${title("awards")}" title="${title("awards")}">${art(14)}</button><button data-do="lang">${t("PT", "EN")}</button>
+ <button data-go="book" title="${title("book")}">${art(1)}</button><button data-do="mute" aria-pressed="${audio.muted}" aria-label="${t("Silenciar música", "Mute music")}" title="Volume">${speaker()}</button><button data-go="calendar" id="time"></button><button data-do="showdesk" title="${t("Mostrar área de trabalho", "Show desktop")}"></button></div>`;
+  menu.innerHTML = menuMarkup();
+  tick();
+}
 function shell() {
   document.documentElement.lang = locale();
   document.title =
@@ -200,12 +239,7 @@ function shell() {
   ]
     .map((k) => launch(k))
     .join("");
-  $("#bar").innerHTML =
-    `<button id="start" data-do="start" aria-controls="menu" aria-expanded="${!menu.hidden}" title="${t("Iniciar", "Start")}">${art(15)}</button>
- <div class="quick">${["home", "music", "settings"].map((k) => `<button data-go="${k}" title="${title(k)}">${art(apps[k][0])}</button>`).join("")}</div>
- <div id="tasks"></div><div id="tray"><button class="clipLaunch" data-do="clippy" aria-controls="buddy" title="${t("Chamar o Clippy", "Call Clippy")}" aria-label="Clippy">${art("clippy")}</button><button class="trayStar" data-go="awards" aria-label="${title("awards")}" title="${title("awards")}">${art(14)}</button><button data-do="lang">${t("PT", "EN")}</button>
- <button data-go="book" title="${title("book")}">${art(1)}</button><button data-do="mute" aria-pressed="${audio.muted}" aria-label="${t("Silenciar música", "Mute music")}" title="Volume">${speaker()}</button><button data-go="calendar" id="time"></button><button data-do="showdesk" title="${t("Mostrar área de trabalho", "Show desktop")}"></button></div>`;
-  menu.innerHTML = menuMarkup();
+  drawShellBars();
   context.hidden = true;
   for (const b of all(".systemMenu"))
     b.setAttribute("aria-label", t("Menu da janela", "Window menu"));
@@ -435,6 +469,10 @@ document.addEventListener("contextmenu", (e) => {
   const w = e.target.closest(".caption")?.closest(".win");
   if (!w && e.target.closest(".win,#bar,input,textarea,a,#buddy")) return;
   e.preventDefault();
+  if (inPortal && !w) {
+    menu.hidden = false;
+    return;
+  }
   contextAt(e.clientX, e.clientY, w);
 });
 document.addEventListener("keydown", (e) => {
@@ -538,7 +576,7 @@ document.addEventListener("click", async (e) => {
     case "start":
       $("#buddy").hidden = true;
       menu.hidden = !menu.hidden;
-      if (!menu.hidden) {
+      if (!menu.hidden && !inPortal) {
         resetMenu();
         if (e.detail === 0) $("#findApp").focus({ preventScroll: true });
       }
@@ -827,6 +865,7 @@ resetIdle();
 setInterval(tick, 1000);
 audio.src = "assets/" + songs[track][0] + ".mp3";
 showLogin();
+loadQueue();
 githubUpdate();
 setInterval(githubUpdate, 600000);
 const heartbeat = () => {
