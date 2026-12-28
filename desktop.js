@@ -35,7 +35,10 @@ function layout(w) {
 function refresh(k) {
   const w = $("#" + k);
   if (!w) return;
-  if (k !== "home") w.querySelector(".inside").innerHTML = content(k);
+  if (k !== "home") {
+    w.querySelector(".inside").innerHTML = content(k);
+    updateFrame(w);
+  }
   if (k === "home") {
     w.innerHTML = home();
     watchBlog();
@@ -88,7 +91,7 @@ function openApp(k) {
     w.className = "win";
     w.setAttribute("aria-label", title(k));
     w.id = k;
-    w.innerHTML = `<div class="caption">${art(apps[k][0])}<span>${title(k)}</span>
+    w.innerHTML = `<div class="caption"><button class="systemMenu" data-do="systemMenu" aria-label="${t("Menu da janela", "Window menu")}">${art(apps[k][0])}</button><span>${title(k)}</span>
  <div class="buttons"><button data-do="min" aria-label="${t("Minimizar", "Minimize")}">━</button>${k === "music" ? "" : '<button data-do="max" aria-label="' + t("Maximizar", "Maximize") + '">▢</button>'}<button data-do="close" aria-label="${t("Fechar", "Close")}">×</button></div></div><div class="inside"></div>`;
     $(k === "home" ? "#journal" : "#windows").append(w);
     refresh(k);
@@ -173,6 +176,12 @@ function unfront(w, closed, animated = false) {
 }
 function maximize(w) {
   w.classList.toggle("max");
+  w.querySelector("[data-do=max]")?.setAttribute(
+    "aria-label",
+    w.classList.contains("max")
+      ? t("Restaurar", "Restore")
+      : t("Maximizar", "Maximize"),
+  );
   if (!w.classList.contains("max")) pos(w, w.offsetLeft, w.offsetTop);
 }
 function shell() {
@@ -194,14 +203,12 @@ function shell() {
   $("#bar").innerHTML =
     `<button id="start" data-do="start" aria-controls="menu" aria-expanded="${!menu.hidden}" title="${t("Iniciar", "Start")}">${art(15)}</button>
  <div class="quick">${["home", "music", "settings"].map((k) => `<button data-go="${k}" title="${title(k)}">${art(apps[k][0])}</button>`).join("")}</div>
- <div id="tasks"></div><div id="tray"><button class="trayStar" data-go="awards" aria-label="${title("awards")}" title="${title("awards")}">${art(14)}</button><button data-do="lang">${t("PT", "EN")}</button>
+ <div id="tasks"></div><div id="tray"><button class="clipLaunch" data-do="clippy" aria-controls="buddy" title="${t("Chamar o Clippy", "Call Clippy")}" aria-label="Clippy">${art("clippy")}</button><button class="trayStar" data-go="awards" aria-label="${title("awards")}" title="${title("awards")}">${art(14)}</button><button data-do="lang">${t("PT", "EN")}</button>
  <button data-go="book" title="${title("book")}">${art(1)}</button><button data-do="mute" aria-pressed="${audio.muted}" aria-label="${t("Silenciar música", "Mute music")}" title="Volume">${speaker()}</button><button data-go="calendar" id="time"></button><button data-do="showdesk" title="${t("Mostrar área de trabalho", "Show desktop")}"></button></div>`;
   menu.innerHTML = menuMarkup();
-  context.innerHTML =
-    launch("home") +
-    launch("settings") +
-    launch("terminal") +
-    `<button data-do="fullscreen">${t("Tela cheia", "Full screen")}</button><button data-do="showdesk">${t("Mostrar área de trabalho", "Show desktop")}</button>`;
+  context.hidden = true;
+  for (const b of all(".systemMenu"))
+    b.setAttribute("aria-label", t("Menu da janela", "Window menu"));
   $("#viewer").setAttribute("aria-label", t("Galeria", "Gallery"));
   $("#clock").setAttribute("aria-label", title("calendar"));
   const pending = $("#guest")
@@ -220,8 +227,16 @@ function shell() {
         ?.setAttribute(
           "aria-label",
           t(
-            ["Minimizar", "Maximizar", "Fechar"][i],
-            ["Minimize", "Maximize", "Close"][i],
+            [
+              "Minimizar",
+              w.classList.contains("max") ? "Restaurar" : "Maximizar",
+              "Fechar",
+            ][i],
+            [
+              "Minimize",
+              w.classList.contains("max") ? "Restore" : "Maximize",
+              "Close",
+            ][i],
           ),
         ),
     );
@@ -292,7 +307,7 @@ function chooseWallpaper() {
   prefs("wall");
 }
 function prefs(key) {
-  $("#sky").className = store.wall || "lake";
+  $("#sky").className = wallChoice();
   document.body.classList.toggle("motion", store.motion !== "off");
   document.body.style.setProperty("--glass", store.color || "#65c6ff");
   document.body.style.setProperty("--alpha", (store.opacity || 54) + "%");
@@ -301,12 +316,17 @@ function prefs(key) {
     el.setAttribute(
       "aria-pressed",
       String(
-        el.dataset.wall === (store.wall || "lake") &&
+        el.dataset.wall === wallChoice() &&
           !$("#sky").style.backgroundImage &&
           store.desktopTheme !== "xp",
       ),
     ),
   );
+  $("#sunDust").hidden =
+    store.bubbles === "off" ||
+    skipMotion() ||
+    !!$("#sky").style.backgroundImage;
+  if (key === "motion") $("#veil").classList.toggle("still", skipMotion());
   if (key && !["fish", "bubbles"].includes(key)) return;
   if (!key || key === "bubbles")
     $("#waves").innerHTML =
@@ -315,7 +335,7 @@ function prefs(key) {
         : Array.from(
             { length: 6 },
             (_, i) =>
-              `<button aria-label="Pop" data-do="pop" class="bubble rise" style="left:${[10, 28, 44, 65, 74, 92][i]}%;animation-delay:-${i * 4 + 2}s;width:${25 + i * 6}px"></button>`,
+              `<button aria-label="Pop" data-do="pop" class="bubble rise" style="left:${[7, 15, 40, 63, 79, 91][i]}%;animation-delay:-${i * 4 + 2}s;width:${[38, 24, 46, 28, 52, 66][i]}px"></button>`,
           ).join("");
   if (key === "bubbles") return;
   const reef = $("#reef");
@@ -377,6 +397,13 @@ let lastRipple = 0;
 document.addEventListener("pointermove", (e) => {
   resetIdle();
   if (drag) return pos(drag.w, e.clientX - drag.x, e.clientY - drag.y);
+  if (e.pointerType === "mouse" && !skipMotion()) {
+    const chrome = e.target.closest(".caption,.cap,#bar");
+    if (chrome) {
+      const x = e.clientX - chrome.getBoundingClientRect().left;
+      chrome.style.setProperty("--reflection", Math.round(x) + "px");
+    }
+  }
   if (
     e.pointerType === "mouse" &&
     store.motion !== "off" &&
@@ -398,18 +425,17 @@ document.addEventListener("dblclick", (e) => {
   if (
     w &&
     w.id !== "music" &&
-    !(w.id === "music" && mobile()) &&
     e.target.closest(".caption") &&
     !e.target.closest("button")
   )
     maximize(w);
 });
 document.addEventListener("contextmenu", (e) => {
-  if (e.target.closest(".win,#bar,input,textarea,a") || !veil.hidden) return;
+  if (!veil.hidden || $("dialog[open]")) return;
+  const w = e.target.closest(".caption")?.closest(".win");
+  if (!w && e.target.closest(".win,#bar,input,textarea,a,#buddy")) return;
   e.preventDefault();
-  menu.hidden = true;
-  context.hidden = false;
-  pos(context, e.clientX, e.clientY);
+  contextAt(e.clientX, e.clientY, w);
 });
 document.addEventListener("keydown", (e) => {
   resetIdle();
@@ -444,6 +470,12 @@ document.addEventListener("click", async (e) => {
           ? "pop"
           : "click",
   );
+  if (b.dataset.frame) {
+    const target = document.getElementById(context.dataset.window);
+    return target
+      ?.querySelector('.buttons [data-do="' + b.dataset.frame + '"]')
+      ?.click();
+  }
   if (b.dataset.scroll) return jump(b.dataset.scroll);
   if (go === "game" && w?.id === "bin") award("bin");
   if (go) return openApp(go);
@@ -470,6 +502,31 @@ document.addEventListener("click", async (e) => {
     chooseWallpaper();
   }
   switch (action) {
+    case "clippy":
+      if ($("#buddy").hidden) showClip();
+      else $("#buddy").hidden = true;
+      break;
+    case "systemMenu": {
+      const rect = b.getBoundingClientRect();
+      contextAt(rect.left, rect.bottom + 1, w);
+      context.querySelector("button").focus({ preventScroll: true });
+      break;
+    }
+    case "backWindow":
+      if (!$(".win:not(.focus,[hidden],#music)")) openApp("home");
+      else unfront(w, false);
+      break;
+    case "wrapNote":
+      store.wrapNote = store.wrapNote === "off" ? "on" : "off";
+      b.setAttribute("aria-pressed", store.wrapNote === "on");
+      updateNoteStatus();
+      break;
+    case "selectNote":
+      $("#memo").select();
+      break;
+    case "saveNote":
+      saveNote();
+      break;
     case "unlock":
       beginPlayback();
       break;
@@ -479,6 +536,7 @@ document.addEventListener("click", async (e) => {
       fx("boot");
       break;
     case "start":
+      $("#buddy").hidden = true;
       menu.hidden = !menu.hidden;
       if (!menu.hidden) {
         resetMenu();
@@ -559,6 +617,10 @@ document.addEventListener("click", async (e) => {
       $("[data-do=list]").setAttribute("aria-expanded", !$("#queue").hidden);
       adjustPlayer();
       break;
+    case "today":
+      calendarDate = new Date();
+      refresh("calendar");
+      break;
     case "prevMonth":
     case "nextMonth":
       calendarDate = new Date(
@@ -637,11 +699,15 @@ document.addEventListener("input", (e) => {
     if (audio.volume && audio.muted) setMuted(false);
   }
   if (a.id === "effects") store.fxVolume = a.value;
-  if (a.id === "memo") store.memo = a.value;
+  if (a.id === "memo") {
+    store.memo = a.value;
+    updateNoteStatus();
+  }
   if (["color", "opacity"].includes(a.id)) {
     store[a.id] = a.value;
     prefs(a.id);
   }
+  if (a.id === "clipPopups") setClipPopups(a.checked);
   if (a.dataset.pref) {
     store[a.dataset.pref] = a.checked ? "on" : "off";
     prefs(a.dataset.pref);
@@ -705,13 +771,14 @@ document.addEventListener("submit", async (e) => {
         "azul",
         "konami",
         "clipe",
+        "clippy",
         "2007",
         "confidencial",
       ].includes(line)
     ) {
       out.textContent += "\n$ " + line + "\n✓";
       if (line === "konami") openApp("pad");
-      else if (line === "clipe") showClip();
+      else if (line === "clipe" || line === "clippy") showClip();
       else if (line === "2007") party();
       else if (line === "confidencial") openApp("vault");
       else if (line === "azul") fakeError("blue");

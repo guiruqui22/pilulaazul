@@ -53,6 +53,27 @@ function wishList() {
  ${lists.map(([label, items]) => `<h3>${label}</h3>${items.map((i) => link("mailto:" + email + "?subject=" + encodeURIComponent("Wishlist • " + i), esc(i) + mark("next", 16), "wishRow")).join("")}`).join("")}
  <article class="goal">${art(0)}<div><h3>${t("Melhorar meu PC", "Upgrade my PC")}</h3><small>ASUS K46CA · ${t("Em planejamento", "Planning")}</small><progress value="0" max="100" aria-label="PC"></progress></div></article>`;
 }
+function skillFile(name) {
+  const [ext, ink] = {
+    HTML: ["HTM", "#bc4b12"],
+    CSS: ["CSS", "#2563b8"],
+    JavaScript: ["JS", "#a26900"],
+    TypeScript: ["TS", "#116db3"],
+    TSX: ["TSX", "#1a91ba"],
+    React: ["JSX", "#067c9d"],
+    "Tailwind CSS": ["TW", "#0d8097"],
+    "C++": ["C++", "#18569c"],
+    Python: ["PY", "#277aa4"],
+    "Node.js": ["JS", "#478211"],
+    Firebase: ["FB", "#bd5803"],
+    PostgreSQL: ["SQL", "#33548d"],
+    Linux: ["OS", "#293844"],
+    Bash: ["SH", "#294733"],
+    Git: ["GIT", "#b34210"],
+    Figma: ["FIG", "#6b4fb3"],
+  }[name];
+  return `<span><i aria-hidden="true" style="--ink:${ink}" data-ext="${ext}"></i>${name}</span>`;
+}
 function skillList() {
   const groups = [
     [
@@ -73,7 +94,7 @@ function skillList() {
     ],
     [t("Ferramentas", "Tools"), ["Linux", "Bash", "Git", "Figma"]],
   ];
-  return `<div class="appHead">${art(7)}<div><h2>${title("skills")}</h2><small>${t("Minha linguagem favorita é C++. Estou aprendendo Python.", "C++ is my favorite language. I’m learning Python.")}</small></div></div>${groups.map(([title, items]) => `<h3>${title}</h3><div class="skillGroup">${items.map((name) => `<span>${name}</span>`).join("")}</div>`).join("")}<article>${launch("setup", "btn")}${launch("projects", "btn")}</article>`;
+  return `<div class="appHead">${art(7)}<div><h2>${title("skills")}</h2><small>${t("Minha linguagem favorita é C++. Estou aprendendo Python.", "C++ is my favorite language. I’m learning Python.")}</small></div></div>${groups.map(([title, items]) => `<h3>${title}</h3><div class="skillGroup">${items.map(skillFile).join("")}</div>`).join("")}<article>${launch("setup", "btn")}${launch("projects", "btn")}</article>`;
 }
 function bookPage() {
   return `<div class="appHead">${art(9)}<div><h2>${title("book")}</h2><small class="stats">${visitors()}</small></div></div>

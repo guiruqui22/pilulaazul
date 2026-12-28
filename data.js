@@ -122,6 +122,8 @@ const songs = [
   ["cat-corp-office", "Online Office V4.20", "猫 シ Corp.", 98],
   ["strxwberrymilk-earth", "Earth, As We Know It", "strxwberrymilk", 87],
   ["tsundere-morning-alarm", "Morning Alarm", "Tsundere Twintails", 51],
+  ["macabre-plaza-old-smile", "An Old Smile", "Macabre Plaza", 71],
+  ["infinity-frequencies-identification", "Identification", "Infinity Frequencies", 113],
 ];
 const apps = {
   home: [15, "pilulaazul", "pilulaazul"],
@@ -148,14 +150,14 @@ const apps = {
   settings: [7, "Personalizar", "Personalize"],
   bin: [6, "Lixeira", "Recycle Bin"],
   music: [11, "Tocando agora", "Now playing"],
-  calendar: [14, "Calendário", "Calendar"],
+  calendar: ["calendar", "Calendário", "Calendar"],
   terminal: [8, "Terminal", "Terminal"],
   calc: [10, "Calculadora", "Calculator"],
-  notes: [9, "Bloco de notas", "Notepad"],
+  notes: ["diary", "Bloco de notas", "Notepad"],
   book: [9, "Livro de visitas", "Guestbook"],
   fish: [12, "Aquário", "Aquarium"],
-  game: [14, "Bolhas de cristal", "Crystal Bubbles"],
-  breaker: [14, "Aero Breaker", "Aero Breaker"],
+  game: ["bubbles", "Bolhas de cristal", "Crystal Bubbles"],
+  breaker: ["breaker", "Aero Breaker", "Aero Breaker"],
   contact: [13, "Contato", "Contact"],
 };
 const title = (k) => apps[k][en ? 2 : 1];
@@ -164,3 +166,14 @@ const launch = (k, c = "") =>
 const link = (url, content, c = "") =>
   `<a class="${c}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${content}</a>`;
 const locale = () => t("pt-BR", "en-US");
+
+const wallpapers = [
+  ["paradise", "Paraíso", "Paradise"],
+  ["lake", "Lago", "Lake"],
+  ["lagoon", "Recife", "Reef"],
+  ["aurora", "Aurora", "Aurora"],
+  ["deep", "Oceano", "Ocean"],
+  ["classic", "Clássico", "Classic"],
+];
+const wallChoice = () =>
+  wallpapers.some(([wall]) => wall === store.wall) ? store.wall : "paradise";

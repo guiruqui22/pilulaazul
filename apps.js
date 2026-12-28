@@ -27,6 +27,7 @@ async function api(action = "check", fields = {}) {
 }
 function renderBook() {
   for (const e of all(".stats")) e.textContent = visitors();
+  for (const e of all(".hitCounter")) e.innerHTML = counterDigits();
   for (const e of all(".posts")) {
     const key = locale() + ":" + Boolean(stats.unavailable) + ":" +
       (stats.posts || []).map((p) => p.key || p.now).join(",");
@@ -36,19 +37,24 @@ function renderBook() {
     }
   }
 }
-const visitors = () => [
-  Number.isFinite(stats.online) ? stats.online + " online" : "",
-  Number.isFinite(stats.visits) ? stats.visits + " " + t("visitas", "visits") : ""
-].filter(Boolean).join("  ·  ");
+const visitors = () =>
+  [Number.isFinite(stats.online) ? stats.online + " online" : "",
+   Number.isFinite(stats.visits) ? stats.visits + " " + t("visitas", "visits") : ""].filter(Boolean).join("  ·  ");
+const counterDigits = () =>
+  Number.isFinite(stats.visits)
+    ? `<span>${t("Visitas", "Visits")}</span> <b>${String(stats.visits)
+        .padStart(6, "0")
+        .split("")
+        .map((d) => `<i>${esc(d)}</i>`)
+        .join("")}</b>`
+    : "";
 const messages = () =>
   !stats.posts?.length
-    ? `<p class="bookEmpty">${stats.unavailable
-        ? t("Livro de visitas temporariamente indisponível.", "Guestbook temporarily unavailable.")
-        : t("O livro está em branco. Deixe o primeiro recado!", "Be the first to sign the guestbook!")}</p>`
+    ? `<p class="bookEmpty">${stats.unavailable ? t("Livro de visitas temporariamente indisponível.", "Guestbook temporarily unavailable.") : t("O livro está em branco. Deixe o primeiro recado!", "Be the first to sign the guestbook!")}</p>`
     : stats.posts
         .map(
           (p) =>
-            `<article><b>${esc(p.name)}</b> · ${new Date(p.now).toLocaleDateString(locale())}<p>${esc(p.message)}</p></article>`,
+            `<article>${art(3)} <b>${esc(p.name)}</b> · ${new Date(p.now).toLocaleDateString(locale())}<p>${esc(p.message)}</p></article>`,
         )
         .join("");
 const bio = () =>
@@ -96,7 +102,7 @@ function calendar() {
   const y = calendarDate.getFullYear(),
     m = calendarDate.getMonth(),
     today = new Date();
-  return `<div class="row"><button class="btn" data-do="prevMonth">‹</button><h2>${calendarDate.toLocaleDateString(locale(), { month: "long", year: "numeric" })}</h2><button class="btn" data-do="nextMonth">›</button></div><div class="days">${[...t("DSTQQSS", "SMTWTFS")].map((s) => "<b>" + s + "</b>").join("")}${"<i></i>".repeat(new Date(y, m, 1).getDay())}${Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => `<span class="${new Date(y, m, i + 1).toDateString() === today.toDateString() ? "today" : ""}">${i + 1}</span>`).join("")}</div>`;
+  return `<div class="row"><button class="btn" data-do="prevMonth">‹</button><h2>${calendarDate.toLocaleDateString(locale(), { month: "long", year: "numeric" })}</h2><button class="btn" data-do="nextMonth">›</button></div><div class="days">${[...t("DSTQQSS", "SMTWTFS")].map((s) => "<b>" + s + "</b>").join("")}${"<i></i>".repeat(new Date(y, m, 1).getDay())}${Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => `<span class="${new Date(y, m, i + 1).toDateString() === today.toDateString() ? "today" : ""}">${i + 1}</span>`).join("")}</div><button class="goToday" data-do="today">${t("Hoje", "Today")} · ${today.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })}</button>`;
 }
 function settings() {
   const options = [
@@ -104,15 +110,15 @@ function settings() {
     ["bubbles", "Bolhas", "Bubbles"],
     ["motion", "Animações e ondas", "Motion and ripples"],
     ["fish", "Peixes", "Fish"],
-    ["pet", "Mascote", "Pet"],
+    ["pet", "Peixe-palhaço", "Clownfish"],
     ["saver", "Proteção de tela (3 min)", "Screensaver (3 min)"],
     ["clock", "Relógio", "Clock"],
   ];
   return `${earned.has("xp") ? secretButton("xp", document.body.classList.contains("xp") ? "Aero" : "Luna XP") : ""}<h2>${t("Papel de parede", "Wallpaper")}</h2>
- <div class="row">${["lake", "aurora", "deep"].map((key, i) => `<button aria-pressed="${key === (store.wall || "lake") && !$("#sky").style.backgroundImage && store.desktopTheme !== "xp"}" class="wall ${key}" data-wall="${key}">${[t("Lago", "Lake"), "Aurora", t("Oceano", "Ocean")][i]}</button>`).join("")}</div>
+ <div class="wallChoices">${wallpapers.map(([key, pt, us]) => `<button aria-pressed="${key === wallChoice() && !$("#sky").style.backgroundImage && store.desktopTheme !== "xp"}" class="wall ${key}" data-wall="${key}"><span>${t(pt, us)}</span></button>`).join("")}</div>
  <p><label>${t("Usar imagem local", "Use local image")} <input id="wallfile" type="file" accept="image/png,image/jpeg,image/webp"></label></p>
  <div class="row"><label for="color">${t("Cor do vidro", "Glass color")}</label> <input id="color" type="color" value="${store.color || "#65c6ff"}"> <label for="opacity">${t("Opacidade", "Opacity")}</label> <input type="range" id="opacity" value="${store.opacity || 54}" min="15" max="95"></div>
- <article class="grid">${options.map(([k, p, e]) => `<label><input type="checkbox" data-pref="${k}" ${store[k] !== "off" ? "checked" : ""}>${t(p, e)}</label>`).join("")}</article>
+ <article class="grid">${options.map(([k, p, e]) => `<label><input type="checkbox" data-pref="${k}" ${store[k] !== "off" ? "checked" : ""}>${t(p, e)}</label>`).join("")}<label><input type="checkbox" id="clipPopups" ${store.hideClip !== "yes" ? "checked" : ""}>${t("Dicas do Clippy", "Clippy pop-ups")}</label></article>
  <label>${t("Volume dos efeitos", "Sound effects volume")} <input id="effects" type="range" max="1" step=".01" value="${store.fxVolume ?? 0.65}"></label><button class="btn" data-do="testFX">${t("Testar", "Test")}</button><br><button class="btn" data-do="lang">${en ? "Português" : "English"}</button> <button class="btn" data-do="fullscreen">${t("Tela cheia", "Full screen")}</button> <button class="btn" data-do="saveScreen">${t("Testar proteção", "Test screensaver")}</button>`;
 }
 function content(k) {
@@ -137,7 +143,7 @@ function content(k) {
         )
         .join("");
     case "cert":
-      return `<h2>Aprenda Mais · MEC</h2>2026 · 190 ${t("horas", "hours")}<div class="grid certs">${certificates.map(([n, h, f]) => `<div>${art(4)}<b>${n}</b><small>${f} · ${h} h</small></div>`).join("")}</div>`;
+      return `<div class="appHead">${art(4)}<div><h2>Aprenda Mais · MEC</h2><small>2026 · 7 ${t("cursos", "courses")} · 190 ${t("horas", "hours")}</small></div></div><div class="grid certs">${certificates.map(([n, h, f]) => `<div>${art(4)}<b>${n}</b><small>${f} · ${h} h</small></div>`).join("")}</div>`;
     case "wish":
       return wishList();
     case "github":
@@ -145,13 +151,13 @@ function content(k) {
     case "skills":
       return skillList();
     case "setup":
-      return `<h2>${t("Propriedades do sistema", "System properties")}</h2><article class="row">${art(0, "big")}<div><h2>ASUS K46CA</h2>Linux Mint · Cinnamon<p>Felipe / guiruqui2</p></div></article>${launch("skills", "btn")}${launch("terminal", "btn")}`;
+      return `<div class="appHead">${art(0)}<div><h2>${t("Meu computador", "My computer")}</h2><small>Felipe · guiruqui2</small></div></div><article class="systemInfo"><h2>ASUS K46CA</h2><p>${t("Sistema operacional", "Operating system")} <b>Linux Mint</b></p><p>${t("Ambiente gráfico", "Desktop environment")} <b>Cinnamon</b></p></article>${launch("skills", "btn")}${launch("terminal", "btn")}`;
     case "calendar":
       return calendar();
     case "settings":
       return settings();
     case "notes":
-      return `<textarea id="memo" placeholder="${t("Salvo neste navegador", "Saved in this browser")}">${esc(store.memo || "")}</textarea>`;
+      return `${noteTools()}<textarea aria-label="${title("notes")}" id="memo" placeholder="${t("Salvo neste navegador", "Saved in this browser")}">${esc(store.memo || "")}</textarea><div class="noteStatus"></div>`;
     case "terminal":
       return `<div id="console"><pre>Linux Mint Cinnamon • pilulaazul\nhelp · about · projects · github · skills · setup · clear</pre><form id="shell">guiruqui2@mint:~$ <input aria-label="Terminal" autocomplete="off" spellcheck="false"></form></div>`;
     case "calc":
@@ -163,7 +169,7 @@ function content(k) {
     case "bin":
       return store.emptied
         ? `<p>${t("Lixeira vazia", "Empty recycle bin")}</p><button class="btn" data-do="restore">${t("Restaurar", "Restore")}</button>`
-        : `<article>${art(6)}<button class="btn" data-go="game">bolhas.exe</button></article><button class="btn" data-do="empty">${t("Esvaziar lixeira", "Empty bin")}</button>`;
+        : `<article class="recovered"><button class="btn" data-go="game">${art("bubbles")}bolhas.exe</button><small>${t("Aplicativo", "Application")}</small></article><button class="btn" data-do="empty">${t("Esvaziar lixeira", "Empty bin")}</button>`;
     case "game":
     case "breaker":
       return arcade(k);
@@ -215,7 +221,7 @@ function player() {
     : "https://open.spotify.com/track/3yXrODF2Bdwno9NbLNctIL";
   return `<div class="now">${link(href, "<i></i><span>Spotify ↗</span>", "cd")}
  <div class="track"><button class="trackTitle" data-do="trackInfo" aria-label="${t("Mostrar lista de músicas", "Show playlist")} • ${name}"><b title="${name}"><span>${name}</span></b><small title="${artist}">${artist}</small>${mark("up", 15)}</button>
- <input id="seek" aria-label="${t("Posição", "Seek")}" type="range" min="0" step=".1" max="${duration}" value="0"><div class="times"><span id="elapsed">0:00</span><span id="duration">${time(duration)}</span></div></div></div>
+ <input id="seek" aria-label="${t("Posição", "Seek")}" type="range" min="0" step=".1" max="${duration}" value="0"><div class="times"><span id="elapsed">0:00</span><canvas id="vu" aria-hidden="true" width="128" height="32"></canvas><span id="duration">${time(duration)}</span></div></div></div>
  <div class="controls"><button data-do="list" aria-expanded="${store.list === "yes"}" aria-controls="queue" title="${t("Fila e volume", "Queue and volume")}">${mark("queue")}</button>
  <button data-do="prev" aria-label="${t("Anterior", "Previous")}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h2v12H2zM5 8l9-6v12z"/></svg></button>
  <button data-do="play" aria-label="Play / Pause" id="play"></button>
@@ -225,7 +231,7 @@ function player() {
  <div class="mixer"><label>Volume <input id="level" type="range" max="1" step=".01" value="${audio.volume}"></label>
  <button data-do="shuffle" aria-label="${t("Aleatório", "Shuffle")}" title="${t("Aleatório", "Shuffle")}" aria-pressed="${store.shuffle === "yes"}">${mark("shuffle")}</button>
  <button data-do="repeat" aria-label="${t("Repetir faixa", "Repeat track")}" title="${t("Repetir faixa", "Repeat track")}" aria-pressed="${store.repeat === "yes"}">${mark("repeat")}</button></div>
- ${songs.map((a, i) => `<button data-song="${i}" class="${i === track ? "current" : ""}"><span>0${i + 1}</span><span>${a[1]}<small>${a[2]}</small></span><time>${time(a[3])}</time></button>`).join("")}
+ ${songs.map((a, i) => `<button data-song="${i}" class="${i === track ? "current" : ""}"><span>${String(i + 1).padStart(2, "0")}</span><span>${a[1]}<small>${a[2]}</small></span><time>${time(a[3])}</time></button>`).join("")}
  ${link("https://open.spotify.com/playlist/5tHLi307wjZY2ePmVQSgkG", t("Abrir playlist no Spotify", "Open Spotify playlist") + " " + mark("external", 14))}</div>`;
 }
 function speaker() {

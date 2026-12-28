@@ -1,10 +1,10 @@
 // Extras share the desktop's window manager. All discoveries stay in this browser.
 Object.assign(apps, {
-  awards: [14, "Conquistas", "Achievements"],
-  pad: [0, "Controle", "Controller"],
-  vault: [2, "Confidencial", "Confidential"],
-  paint: [9, "Pixel Paint", "Pixel Paint"],
-  stars: [14, "Constelação", "Constellation"],
+  awards: ["trophy", "Conquistas", "Achievements"],
+  pad: ["pad", "Controle", "Controller"],
+  vault: ["vault", "Confidencial", "Confidential"],
+  paint: ["paint", "Pixel Paint", "Pixel Paint"],
+  stars: ["stars", "Constelação", "Constellation"],
 });
 const badges = {
   album: [
@@ -50,14 +50,14 @@ const badges = {
     "Launch bolhas.exe from the Recycle Bin.",
   ],
   portal: [
-    0,
+    "pad",
     "Área 07",
     "Area 07",
     "Use o Controle no menu Iniciar. ↑ ↑ ↓ ↓ ← → ← → B A",
     "Open Controller from Start. ↑ ↑ ↓ ↓ ← → ← → B A",
   ],
   vault: [
-    2,
+    "vault",
     "Acesso reservado",
     "Clearance granted",
     "Procure a pasta amarela na Área 07.",
@@ -85,21 +85,21 @@ const badges = {
     "Open the theme file in Area 07.",
   ],
   clip: [
-    9,
+    "clippy",
     "Amigo de metal",
     "Metal buddy",
-    "O clipe aparece de surpresa. Ou chame clipe no terminal.",
-    "Wait for the paper clip or type clipe in the terminal.",
+    "Toque no Clippy da barra de tarefas ou digite clippy no terminal.",
+    "Tap Clippy on the taskbar or type clippy in the terminal.",
   ],
   paint: [
-    9,
+    "paint",
     "Artista de bolso",
     "Pocket artist",
     "Digite paint no terminal.",
     "Type paint in the terminal.",
   ],
   stars: [
-    14,
+    "stars",
     "Mapa do céu",
     "Sky map",
     "Ligue as estrelas da Área 07 em ordem.",
@@ -162,8 +162,8 @@ function award(id) {
 }
 function awardsPage() {
   const total = earned.size;
-  return `<div class="achHead">${art(14)}<div><b>${total} / ${ids.length} · ${t("Segredos encontrados", "Secrets discovered")}</b><progress value="${total}" max="${ids.length}"></progress></div></div>
- <div class="achNav">${launch("pad", "btn")}${secretButton("hint", t("Chamar o clipe", "Call the clip"))}${earned.has("portal") ? secretButton("portal", t("Área 07", "Area 07")) : ""}${earned.has("xp") ? secretButton("xp", document.body.classList.contains("xp") ? "Aero" : "Luna XP") : ""}</div>
+  return `<div class="achHead">${art("trophy")}<div><b>${total} / ${ids.length} · ${t("Segredos encontrados", "Secrets discovered")}</b><progress value="${total}" max="${ids.length}"></progress></div></div>
+ <div class="achNav">${launch("pad", "btn")}${secretButton("hint", "Clippy", "clippy")}${earned.has("portal") ? secretButton("portal", t("Área 07", "Area 07")) : ""}${earned.has("xp") ? secretButton("xp", document.body.classList.contains("xp") ? "Aero" : "Luna XP") : ""}</div>
  <div class="ribbons">${ids
    .map((k, i) => {
      const [n, pt, us, p, e] = badges[k],
@@ -225,6 +225,7 @@ function portalMarkup() {
 }
 function enterPortal() {
   if (inPortal) return;
+  $("#buddy").hidden = true;
   menu.hidden = context.hidden = true;
   award("portal");
   returnScroll = scrollY;
@@ -239,7 +240,6 @@ function enterPortal() {
   document.body.classList.add("secretMode");
   $("#portal").innerHTML = portalMarkup();
   $("#portal").hidden = false;
-  $("#buddy").hidden = true;
   tasks();
 }
 function leavePortal() {
@@ -280,14 +280,14 @@ function syncSecrets() {
   $("#start").setAttribute("data-label", t("iniciar", "start"));
 }
 function vault() {
-  return `<div class="folderPath">${art(2)} 07 &nbsp; › &nbsp; Felipe &nbsp; › &nbsp; ${title("vault")}</div>
+  return `<div class="folderPath">${art("vault")} 07 &nbsp; › &nbsp; Felipe &nbsp; › &nbsp; ${title("vault")}</div>
  <div class="files">${[
    ["note", "leia_me.txt", 9],
    ["bug", "fotos_da_festa.exe", 12],
    ["memoir", "felipe_2037.eml", 13],
-   ["starfile", "ceu.dat", 14],
+   ["starfile", "ceu.dat", "stars"],
    ["cassette", "lado_b.wav", 11],
-   ["paintfile", "pixel.bmp", 9],
+   ["paintfile", "pixel.bmp", "paint"],
  ]
    .map(([k, n, i]) => secretButton(k, n, i))
    .join("")}</div>
@@ -507,21 +507,6 @@ function scheduleClip() {
     (earned.has("clip") ? 125000 : 25000) + Math.random() * 48000,
   );
 }
-let hintIndex = 0;
-function showClip(manual = true) {
-  const node = $("#buddy");
-  if (!manual && !node.hidden) return;
-  award("clip");
-  const remaining = ids.filter((k) => !earned.has(k));
-  const pick = badges[remaining[hintIndex++ % remaining.length]];
-  node.innerHTML = `<div class="speech"><button data-extra="bye" aria-label="${t("Fechar", "Close")}">×</button><b>${t("Oi, sou o Elo!", "Hi, I’m Elo!")}</b><p>${pick ? t(pick[3], pick[4]) : t("Você achou todos os segredos!", "You found every secret!")}</p>
- ${pick ? secretButton("hint", t("Outra pista", "Another hint")) : ""}
- <button class="quiet" data-extra="quiet">${store.hideClip === "yes" ? t("Voltar a aparecer", "Show again") : t("Não aparecer sozinho", "Turn off pop-ups")}</button></div>
- <button class="elo" data-extra="hint" aria-label="Elo"><img src="assets/elo.svg" alt="Elo"></button>`;
-  node.hidden = false;
-  clearTimeout(clipHide);
-  clipHide = setTimeout(() => (node.hidden = true), manual ? 32000 : 18000);
-}
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || !$("#veil").hidden) return;
@@ -574,7 +559,7 @@ document.addEventListener("click", (e) => {
       openApp("paint");
       break;
     case "quiet":
-      store.hideClip = store.hideClip === "yes" ? "no" : "yes";
+      setClipPopups(store.hideClip === "yes");
       $("#buddy").hidden = true;
       break;
     case "bye":

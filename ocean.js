@@ -43,10 +43,10 @@ function initTank(canvas) {
     const beat = Math.sin(f.phase),
       pulse = Math.sin(f.phase - 0.9);
     const turn = Math.cos(f.angle),
-      tip = pulse * 7;
+      tip = pulse * 4.5;
     ctx.save();
     ctx.translate(f.x, f.y);
-    ctx.rotate(Math.atan2(f.vy, Math.max(18, Math.abs(f.vx))) * turn);
+    ctx.rotate(Math.atan2(f.vy, Math.max(23, Math.abs(f.vx))) * turn * 0.86);
     ctx.scale(f.scale * (turn > 0 ? 1 : -1), f.scale);
     function path(d, paint, alpha = 1) {
       ctx.globalAlpha = alpha;
@@ -85,20 +85,36 @@ function initTank(canvas) {
     fin.addColorStop(0, light);
     fin.addColorStop(0.58, body);
     fin.addColorStop(1, dark);
-    path(
-      `M-11 -2 Q-23 ${-15 + tip} -38 ${-13 + tip} Q-30 ${tip} -39 ${15 + tip} Q-23 ${13 + tip} -11 2Z`,
-      fin,
-      0.92,
-    );
+    const fan = f.i === 0 || f.i === 3;
+    if (fan) {
+      path(
+        `M-15 -1 Q-26 ${-18 + tip} -34 ${-11 + tip} Q-44 ${tip} -34 ${11 + tip} Q-26 ${17 + tip} -15 1`,
+        "#132943",
+        0.93,
+      );
+      path(
+        `M-13 -1 Q-24 ${-16 + tip} -33 ${-9 + tip} Q-41 ${tip} -33 ${9 + tip} Q-24 ${15 + tip} -13 1`,
+        fin,
+      );
+    } else {
+      path(
+        `M-11 -2 Q-23 ${-15 + tip} -38 ${-13 + tip} Q-30 ${tip} -39 ${15 + tip} Q-23 ${13 + tip} -11 2Z`,
+        fin,
+        0.92,
+      );
+    }
     for (let i = -2; i < 3; i++) {
       ctx.strokeStyle = "#ffffff66";
       ctx.lineWidth = 0.65;
       ctx.beginPath();
       ctx.moveTo(-14, 0);
-      ctx.quadraticCurveTo(-22, i * 4, -34, tip + i * 6);
+      ctx.quadraticCurveTo(-22, i * 3.6, -34, tip + i * (fan ? 4.2 : 6));
       ctx.stroke();
     }
-    path(`M-15 -3Q-12 -18 -16 -18Q-2 -19 9 -8L2 -4Z`, body, 0.9);
+    if (fan) {
+      path("M-16 -3 Q-9 -19 0 -18 Q6 -17 11 -9Z", "#10253c");
+      path("M-16 -3 Q-9 -17 0 -16 Q6 -15 11 -9Z", body);
+    } else path("M-15 -3Q-12 -18 -16 -18Q-2 -19 9 -8L2 -4Z", body, 0.9);
     path("M-10 3Q-10 13 -16 15Q-2 16 5 7Z", body, 0.89);
     ctx.restore();
     ctx.save();
@@ -129,12 +145,30 @@ function initTank(canvas) {
       );
     else {
       path(
+        "M-11 -6Q-8 0 -11 6L-4 10Q2 4 -3 -11ZM4 -12Q9 0 5 12L11 11Q16 0 11 -11Z",
+        "#222432",
+        0.96 * profile,
+      );
+      path(
         "M-9 -8Q-6 0 -9 7L-5 10Q0 1 -4 -10ZM5 -12Q10 0 6 12L10 11Q15 0 10 -11Z",
         "#fffbe3",
         0.94 * profile,
       );
     }
-    path("M-11 -5 Q2 -17 17 -7 Q6 -10 -11 -5", "#fff", 0.64);
+    // Fine rows of scales catch the light when the flank turns.
+    if (!mini) {
+      ctx.lineWidth = 0.45;
+      ctx.strokeStyle = "#ffffff4f";
+      ctx.beginPath();
+      for (let y = -5; y <= 5; y += 2.5) {
+        for (let x = -7 + Math.abs(y); x < 9; x += 2) {
+          ctx.moveTo(x, y - 1);
+          ctx.quadraticCurveTo(x - 1.8, y, x, y + 1);
+        }
+      }
+      ctx.stroke();
+    }
+    path("M-11 -5 Q2 -17 17 -7 Q6 -10 -11 -5", "#fff", 0.63);
     path(
       `M4 2 Q-2 ${6 + beat * 4} -8 ${9 + beat * 3} Q-6 0 4 2`,
       dark,
@@ -183,7 +217,7 @@ function initTank(canvas) {
     if (!canvas.isConnected) return;
     requestAnimationFrame(tick);
     if (!veil.hidden || document.hidden || $("#prank").open) return;
-    if (skipMotion() && last && food.length === 0 && now - last < 250) return;
+    if (skipMotion() && last && food.length === 0 && now - last < 500) return;
     if (
       !canvas.clientWidth ||
       !canvas.clientHeight ||
@@ -206,7 +240,8 @@ function initTank(canvas) {
           x: w * [0.28, 0.68, 0.46, 0.73, 0.18][i],
           y: h * (0.23 + i * (mini ? 0.225 : 0.127)),
           i,
-          scale: (mini ? 0.81 : 1.29) * (1 - i * 0.071),
+          scale:
+            (mini ? 0.91 : Math.min(1.85, w / 305 + 0.2)) * (1 - i * 0.071),
           angle: i % 2 ? Math.PI : 0,
           phase: i * 4,
           vx: 0,
@@ -214,13 +249,8 @@ function initTank(canvas) {
           timer: 0,
         });
     }
-    const water = ctx.createLinearGradient(0, 0, 0, h);
-    water.addColorStop(0, "#89f5ff");
-    water.addColorStop(0.18, "#10b9e2");
-    water.addColorStop(0.72, "#0065b8");
-    water.addColorStop(1, "#003966");
-    ctx.fillStyle = water;
-    ctx.fillRect(0, 0, w, h);
+    // The reef is a still layer beneath the simulated school and caustics.
+    ctx.clearRect(0, 0, w, h);
     const live = !skipMotion(),
       phase = live ? time : 0;
     for (let i = 0; i < 9; i++) {
@@ -257,38 +287,25 @@ function initTank(canvas) {
       ctx.strokeStyle = "#e6ffff4a";
       ctx.stroke();
     }
-    ctx.fillStyle = "#03395966";
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.83);
-    ctx.quadraticCurveTo(w * 0.6, h * 1.07, w, h * 0.79);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.fill();
-    for (let i = 0; i < 32; i++) {
-      const x = (i * 37) % w,
-        y = h - ((phase * (6 + (i % 6)) + i * 41) % h);
+    ctx.lineWidth = 0.95;
+    for (let i = 0; i < (mini ? 23 : 54); i++) {
+      const x = (i * 53) % w;
+      const y = h - ((phase * (8 + (i % 11)) + i * 31) % h);
+      const radius = (mini ? 0.68 : 1) * (0.8 + (i % 6) * 0.54);
+      const bx = x + Math.sin(y * 0.05 + phase) * 4;
       ctx.beginPath();
-      ctx.arc(x + Math.sin(y * 0.05) * 3, y, 0.6 + (i % 4) * 0.66, 0, 7);
-      ctx.strokeStyle = "#dcffff77";
+      ctx.arc(bx, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = "#e8ffff80";
       ctx.stroke();
-      const height =
-        h *
-        (0.08 + 0.25 * (Math.cos(i * 8) * 0.5 + 0.5)) *
-        (0.5 + Math.abs(x / w - 0.5));
-      const bend = height * Math.sin(phase + i) * 0.17;
-      ctx.fillStyle = i % 2 ? "#039c94" : "#005f6f";
       ctx.beginPath();
-      ctx.moveTo(x - 4, h);
-      ctx.quadraticCurveTo(x + 12, h - height / 2, x + bend, h - height);
-      ctx.quadraticCurveTo(x + 20, h - height / 2, x + 5, h);
-      ctx.fill();
-    }
-    for (let i = 0; i < 47; i++) {
-      const x = w * ((i * 0.38197) % 1),
-        y = h - ((i * i) % 8);
-      ctx.beginPath();
-      ctx.ellipse(x, y, 3 + (i % 7), 2 + (i % 4), Math.sin(i) * 0.45, 0, 7);
-      ctx.fillStyle = ["#035483", "#02355f", "#016a8c", "#004475"][i % 4];
+      ctx.arc(
+        bx - radius * 0.35,
+        y - radius * 0.46,
+        radius * 0.22,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fillStyle = "#fff";
       ctx.fill();
     }
     for (let i = rings.length - 1; i >= 0; i--) {
