@@ -1,0 +1,15 @@
+<svg viewBox="0 0 130 151" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="steel" x1="0" y1=".1" x2=".83" y2=".8">
+ <stop stop-color="#003c63"/><stop offset=".13" stop-color="#a2fdeb"/><stop offset=".32" stop-color="white"/><stop offset=".43" stop-color="#1497b1"/><stop offset=".66" stop-color="#003755"/><stop offset=".8" stop-color="#d8fffd"/><stop offset="1" stop-color="#069697"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#188ca0"/><stop offset=".5" stop-color="#115560"/><stop offset=".51" stop-color="#062e46"/><stop offset="1" stop-color="#10475a"/></linearGradient>
+ <path id="wire" d="M52 43v51c0 23 26 23 26 0V31C78 6 36 6 36 38v58c0 46 58 46 58 0V39"/>
+</defs>
+<ellipse cx="68" cy="140" rx="40" ry="6" fill="#06162e" opacity=".25"/>
+<g transform="rotate(11 65 75)" fill="none" stroke-linecap="round">
+ <use href="#wire" stroke="#003450" stroke-width="12"/><use href="#wire" stroke="url(#steel)" stroke-width="9"/><use href="#wire" stroke="white" stroke-opacity=".67" stroke-width="2"/>
+ <path d="M90 28l7-15 5 14 16 3-12 10 3 15-13-8-13 7 4-15-11-10Z" fill="#ffca34" stroke="#a56505" stroke-width="2"/>
+ <rect x="17" y="47" width="96" height="46" rx="19" fill="url(#face)" stroke="url(#steel)" stroke-width="6"/>
+ <path d="M39 70q6-12 12 0m27 0q6-12 12 0M57 77q8 10 16 0" stroke="#8ffffe" stroke-width="4"/>
+ <path d="M28 57q8-6 22-5" stroke="white" stroke-width="3" opacity=".7"/>
+</g></svg>

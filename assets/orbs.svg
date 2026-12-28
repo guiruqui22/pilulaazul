@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 98">
+ <defs>
+  <radialGradient id="jewel" cx="45%" cy="26%" r="77%"><stop stop-color="#fff" stop-opacity=".47"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".79" stop-color="#001538" stop-opacity=".44"/><stop offset="1" stop-color="#ddffff" stop-opacity=".8"/></radialGradient>
+  <g id="orb"><circle r="25" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/><circle r="25" fill="url(#jewel)"/><ellipse rx="13" ry="6.5" transform="rotate(-24) translate(-1 -15)" fill="white" opacity=".86"/><path d="M-17 10Q-4 27 14 14Q-1 24-17 10" fill="#fff"/></g>
+  <path id="shine" d="M0-14Q1-1 11 0Q1 1 0 14Q-1 1-11 0Q-1-1 0-14" fill="white"/>
+ </defs>
+ <path d="M7 87Q29 67 47 46M126 33L160 96" stroke="white" stroke-dasharray="2 8" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+ <use xlink:href="#orb" transform="translate(44 37) scale(.73)" fill="#f5ba0d"/>
+ <use xlink:href="#orb" transform="translate(84 30)" fill="#04d3fa"/>
+ <use xlink:href="#orb" transform="translate(128 33) scale(.82)" fill="#b3f309"/>
+ <use xlink:href="#orb" transform="translate(62 70) scale(.85)" fill="#ff359d"/>
+ <use xlink:href="#orb" transform="translate(111 69) scale(1.07)" fill="#ff359d"/>
+ <use xlink:href="#shine" x="95" y="47"/><use xlink:href="#shine" transform="translate(145 16) scale(.8)"/>
+</svg>

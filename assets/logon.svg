@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="none">
+<defs>
+ <radialGradient id="sky" cx=".53" cy=".43" r=".82"><stop stop-color="#0098dd"/><stop offset=".38" stop-color="#0176cb"/><stop offset=".78" stop-color="#013785"/><stop offset="1" stop-color="#012465"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#f5ffff"/><stop offset=".21" stop-color="#a7fcfa" stop-opacity=".86"/><stop offset="1" stop-color="#02caef" stop-opacity="0"/></radialGradient>
+ <linearGradient id="satin" x1=".4" x2=".51" y1="0" y2="1"><stop stop-color="#d8fdfd" stop-opacity="0"/><stop offset=".86" stop-color="#b7ffff" stop-opacity=".065"/><stop offset="1" stop-color="#affbff" stop-opacity=".51"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#faffff" stop-opacity=".41"/><stop offset="1" stop-color="#cafaff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="ray" x2=".9" y2=".5"><stop stop-color="#86ffee" stop-opacity=".46"/><stop offset="1" stop-color="#5effe2" stop-opacity="0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+ <path id="ribbon" d="M-120 30 Q670 1120 1800 310 Q860 962 -120 -100Z"/>
+<linearGradient id="edge"><stop stop-color="#ecffff" stop-opacity=".04"/><stop offset=".17" stop-color="#40e6ff" stop-opacity=".44"/><stop offset=".45" stop-color="#defaff"/><stop offset=".7" stop-color="white" stop-opacity=".61"/><stop offset="1" stop-color="#30edff" stop-opacity="0"/></linearGradient>
+<linearGradient id="current" x2=".1" y2="1"><stop stop-color="white" stop-opacity=".08"/><stop offset=".59" stop-color="#09ffd5" stop-opacity=".035"/><stop offset="1" stop-color="#08fff0" stop-opacity=".67"/></linearGradient>
+<filter id="halo"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="1600" height="960" fill="url(#sky)"/>
+<ellipse cx="240" cy="0" rx="830" ry="645" fill="url(#glow)" opacity=".48"/>
+<ellipse cx="50" cy="27" rx="442" ry="345" fill="url(#glow)"/>
+<ellipse cx="1160" cy="673" rx="560" ry="365" fill="url(#glow)" opacity=".53"/>
+<g fill="url(#beam)" opacity=".6" filter="url(#blur)">
+<path d="M-20 -30 L1190 117 1280 239Z"/><path d="M-20 -30L777 748 1037 897Z"/><path d="M-50 -50 L558 1125 201 978Z"/>
+</g>
+<path d="M0 15 Q220 112 1149 389 Q511 129 0 0Z" fill="url(#beam)" opacity=".6"/>
+<path d="M0 0 Q287 236 617 916 Q180 216 0 0" fill="url(#beam)" opacity=".42"/>
+<path d="M0 511 Q330 813 861 962 H0Z" fill="url(#ray)" opacity=".24"/>
+<path d="M-100 1150 C550 690 1263 950 1740 0 L1670 1100Z" fill="url(#ray)" opacity=".39"/>
+<g fill="url(#satin)">
+<use href="#ribbon" opacity=".38"/><use href="#ribbon" transform="translate(-110 76) scale(1.28 .9)" opacity=".27"/>
+<path d="M-60 134 Q690 1240 1650 407 Q550 1075 -60 134Z" opacity=".38"/>
+<path d="M-30 400 Q617 1154 1640 270 Q1007 1046 -30 400Z" opacity=".4"/>
+</g>
+<g fill="none" stroke="#defdff">
+<path d="M-40 227 C350 672 890 940 1670 334" opacity=".38"/>
+<path d="M-30 614 C516 1000 1207 786 1635 281" opacity=".37"/>
+<path d="M101 1010 C606 653 1343 997 1640 81" opacity=".32"/>
+<path d="M20 39 Q513 521 1380 371" opacity=".24"/>
+<path d="M382 -10 Q600 378 1533 590" opacity=".14"/>
+</g>
+<g fill="url(#current)">
+<path d="M-15 990C380 421 1366 958 1640 158C1187 949 457 473 -15 990Z" opacity=".65"/>
+<path d="M-15 908C468 508 1194 997 1610 220C1330 944 471 632 -15 908Z" opacity=".38"/>
+</g>
+<g fill="none" stroke="url(#edge)">
+<path d="M-30 990C391 451 1340 950 1640 170" stroke-width="10" opacity=".42" filter="url(#halo)"/>
+<path d="M-30 990C391 451 1340 950 1640 170" stroke-width="2" opacity=".86"/>
+<path d="M-30 925C502 510 1231 953 1610 249" opacity=".86"/>
+<path d="M-30 863C411 497 1420 1050 1610 107" opacity=".6"/>
+<path d="M-12 640C555 966 1347 674 1650 84" opacity=".51"/>
+</g></svg>

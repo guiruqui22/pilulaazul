@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <defs>
+ <radialGradient id="glass" cx=".48" cy=".49" r=".52">
+ <stop stop-color="#0563af" stop-opacity=".12"/><stop offset=".65" stop-color="#0665ba" stop-opacity=".24"/>
+ <stop offset=".84" stop-color="#76ffff" stop-opacity=".24"/><stop offset=".94" stop-color="#a4effe" stop-opacity=".45"/>
+ <stop offset=".982" stop-color="#f3ffff" stop-opacity=".94"/><stop offset="1" stop-color="#599de6"/>
+ </radialGradient>
+ <linearGradient id="gleam" x2=".28" y2="1">
+ <stop stop-color="white" stop-opacity=".94"/><stop offset=".38" stop-color="#c6ecff" stop-opacity=".33"/><stop offset=".98" stop-color="white" stop-opacity="0"/>
+ </linearGradient>
+ <linearGradient id="rim"><stop stop-color="#3ecbff" stop-opacity=".1"/><stop offset=".31" stop-color="#99ffff"/><stop offset=".5" stop-color="white"/><stop offset=".8" stop-color="#ffc6e8" stop-opacity=".89"/><stop offset="1" stop-color="#aafffe" stop-opacity=".27"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+ </defs>
+ <circle cx="100" cy="100" r="98" fill="url(#glass)" stroke="#dfffff" stroke-width="2"/>
+ <path d="M8 85C15 8 124-27 167 38Q121 10 74 68T8 85" fill="url(#gleam)"/>
+ <path d="M19 134A91 91 0 0 0 184 114Q139 210 19 134" fill="url(#rim)" filter="url(#glow)"/>
+ <path d="M29 159Q104 223 174 147Q108 231 29 159" fill="url(#rim)"/>
+ <path d="M138 176Q173 160 189 111Q186 151 138 176" fill="white" opacity=".68"/>
+ <path d="M17 81Q20 39 64 18Q48 25 31 57Q24 72 17 81" fill="white"/>
+ <ellipse fill="white" opacity=".98" rx="12" ry="4" cx="52" cy="32" transform="rotate(-37 52 32)"/>
+ <ellipse fill="white" opacity=".7" rx="3.5" ry="2" cx="68" cy="25"/>
+ <path stroke="white" stroke-width="1.2" d="M82 194Q139 205 171 163" fill="none"/>
+</svg>

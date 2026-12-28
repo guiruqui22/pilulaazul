@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 970" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="air" x2="0" y2="1">
+ <stop stop-color="#0050a4"/><stop offset=".36" stop-color="#358ddd"/><stop offset=".55" stop-color="#83caff"/><stop offset=".73" stop-color="#edffff"/></linearGradient>
+ <linearGradient id="mist" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#f1fcff"/><stop offset="1" stop-color="#afcfe9" stop-opacity=".1"/></linearGradient>
+ <linearGradient id="grass" x2=".28" y2="1"><stop stop-color="#cced49"/><stop offset=".12" stop-color="#a7d433"/><stop offset=".3" stop-color="#70b91d"/><stop offset=".53" stop-color="#509908"/><stop offset=".95" stop-color="#377508"/></linearGradient>
+ <linearGradient id="pasture" x2=".18" y2="1"><stop stop-color="#d7f084"/><stop offset=".48" stop-color="#72ba30"/><stop offset="1" stop-color="#297416"/></linearGradient>
+ <filter id="soft" x="-.2" y="-.4" width="1.4" height="1.8"><feTurbulence baseFrequency=".012 .023" numOctaves="4" seed="16" result="d"/><feDisplacementMap in="SourceGraphic" in2="d" scale="61"/><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".5 .83" numOctaves="3" stitchTiles="stitch"/></filter>
+ <path id="cloud" fill="url(#mist)" d="M0 144Q12 115 62 127Q87 84 139 102C151 83 182 65 210 76Q220 39 263 50C266 -6 340 -10 355 33Q407 16 420 74Q481 60 496 112Q559 108 589 132Q468 153 265 151T0 144Z"/>
+ <path id="hill" d="M-40 515 Q265 449 615 550 Q1206 778 1630 588V1010H-40Z"/>
+ <clipPath id="green"><use href="#hill"/></clipPath>
+</defs>
+<rect width="1600" height="970" fill="url(#air)"/>
+<g filter="url(#soft)">
+ <use href="#cloud" transform="translate(-220 56) scale(1.14 1.18)" opacity=".97"/>
+ <use href="#cloud" transform="translate(1220 184) scale(.93 1.2)" opacity=".96"/>
+ <use href="#cloud" transform="translate(801 43) scale(.67 .49)" opacity=".6"/>
+ <use href="#cloud" transform="translate(33 249) scale(.78 .51)" opacity=".8"/>
+ <use href="#cloud" transform="translate(1000 389) scale(1.2 .56)" opacity=".92"/>
+ <use href="#cloud" transform="translate(178 361) scale(1.7 .65)" opacity=".78"/>
+</g>
+<path d="M0 680Q786 460 952 540Q1257 670 1443 561T1700 548V1000H0Z" fill="#4077a3"/>
+<path d="M0 710Q665 479 1102 550T1600 505V970H0Z" fill="url(#pasture)"/>
+<use href="#hill" fill="url(#grass)"/>
+<g clip-path="url(#green)">
+<path d="M0 649Q222 598 773 758Q1152 888 1600 730V713Q1295 841 800 729Q236 571 0 649" fill="#b9da4c" opacity=".35"/>
+<path d="M0 763Q505 737 904 875T1600 734V970H0Z" fill="#a3cf1d" opacity=".28"/>
+<path d="M0 534Q155 491 640 566Q273 433 0 500" fill="#ddfc69" opacity=".32"/>
+<rect width="1600" height="970" filter="url(#grain)" opacity=".42" style="mix-blend-mode:soft-light"/>
+</g>
+</svg>

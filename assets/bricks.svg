@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 98">
+ <defs>
+  <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".88"/><stop offset=".48" stop-color="#fff" stop-opacity=".1"/><stop offset=".51" stop-color="#380553" stop-opacity=".47"/><stop offset="1" stop-color="#222a46" stop-opacity="0"/></linearGradient>
+  <g id="block"><rect width="31" height="14" rx="3" stroke="#fffc"/><rect width="31" height="14" rx="3" fill="url(#gloss)"/></g>
+  <g id="line"><use xlink:href="#block"/><use xlink:href="#block" x="34"/><use xlink:href="#block" x="68"/><use xlink:href="#block" x="102"/></g>
+ </defs>
+ <g transform="translate(16 18) rotate(-6 70 30)">
+  <use xlink:href="#line" fill="#f53189"/>
+  <use xlink:href="#line" y="17" fill="#ffb62e"/>
+  <use xlink:href="#block" y="34" fill="#02deff"/>
+  <use xlink:href="#block" x="102" y="34" fill="#02deff"/>
+  <g fill="#4cdfff"><path d="m46 38 6-5 5 11-7-1zM72 37l10-6 4 6-11 6zm19 12 5-6 6 5-4 5z"/></g>
+ </g>
+ <path d="M75 54L47 83" fill="none" stroke="#dbfeff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/>
+ <circle cx="76" cy="55" r="8" fill="white"/><circle cx="76" cy="55" r="7" fill="url(#gloss)"/>
+ <rect x="17" y="82" width="70" height="11" rx="5.5" fill="#55dcff" stroke="white"/><rect x="17" y="82" width="70" height="11" rx="5.5" fill="url(#gloss)"/>
+ <path d="M135 4Q136 16 146 17Q136 18 135 30Q134 18 124 17Q134 16 135 4" fill="white"/>
+</svg>
