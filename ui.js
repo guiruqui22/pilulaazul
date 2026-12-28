@@ -107,6 +107,7 @@ function bookPage() {
 function menuMarkup() {
   const main = [
     "home",
+    "blog",
     "projects",
     "social",
     "github",

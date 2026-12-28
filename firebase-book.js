@@ -1,5 +1,5 @@
 // Firebase browser client. The named app does not enable Analytics or use game data.
-const PROJECT = {
+export const PROJECT = {
   apiKey: "AIzaSyANv8NPgAoulw9CIv17bWKLhppCNZtcwX8",
   authDomain: "dominacaomundial-3a1b4.firebaseapp.com",
   databaseURL: "https://dominacaomundial-3a1b4-default-rtdb.firebaseio.com",

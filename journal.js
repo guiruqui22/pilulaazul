@@ -42,12 +42,13 @@ function home() {
   ];
   const anchors = [
     ["intro", 1, t("Início", "Home")],
+    ["blog", apps.blog[0], title("blog")],
     ["log", 2, title("projects")],
     ["arcade", 14, t("Jogos", "Games")],
     ["extras", 5, t("Mais", "More")],
   ];
   return `<div class="brand" id="intro"><button data-go="about" aria-label="pilulaazul">${wordmark()}</button></div>
- <nav class="navigator glass">${anchors.map(([id, i, label]) => `<button data-scroll="${id}">${art(i)}${label}</button>`).join("")}<button data-do="lang" aria-label="${t("Switch to English", "Mudar para português")}" title="${t("English", "Português")}">${en ? "EN" : "PT"} ${mark("down", 12)}</button><div id="read"></div></nav>
+ <nav class="navigator glass">${anchors.map(([id, i, label]) => `<button ${id === "blog" ? "data-go" : "data-scroll"}="${id}">${art(i)}${label}</button>`).join("")}<button data-do="lang" aria-label="${t("Switch to English", "Mudar para português")}" title="${t("English", "Português")}">${en ? "EN" : "PT"} ${mark("down", 12)}</button><div id="read"></div></nav>
  <section class="sheet glass reveal profileWindow">
  <div class="cap">${art(3)}${t("Meu perfil", "My profile")}<div class="buttons"><button class="profileHelp" data-do="clippy" aria-controls="buddy" title="Clippy" aria-label="${t("Ajuda do Clippy","Clippy help")}">?</button><button data-do="min" aria-label="${t("Minimizar", "Minimize")}">━</button><button data-do="close" aria-label="${t("Fechar", "Close")}">×</button></div></div>
  <div class="intro paper">
