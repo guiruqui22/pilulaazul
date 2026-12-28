@@ -63,6 +63,10 @@ class PortfolioAudio extends EventTarget {
     this.encoded = null;
     this.buffer = null;
     this._src = value;
+    // AAC fast-start files keep mobile traffic small and avoid MP3 range/format issues.
+    this.preferred = this.native.canPlayType?.('audio/mp4; codecs="mp4a.40.2"')
+      ? value.replace(/\.mp3$/i, ".m4a")
+      : value;
     this.offset = 0;
     this._duration = NaN;
     this.error = null;
@@ -190,15 +194,15 @@ class PortfolioAudio extends EventTarget {
         this.abort = new AbortController();
         const signal = this.abort.signal;
         // Complete-file request avoids stalled Range requests in Android.
-        const source = new URL(this._src, location.href);
-        source.searchParams.set("audio", "player-rebuild-20261228");
-        const response = await this.waitFor(fetch(source, {signal, cache:"no-cache"}), 20000, "Conexão lenta");
+        const source = new URL(this.preferred || this._src, location.href);
+        source.searchParams.set("audio", "compact-20261228");
+        const response = await this.waitFor(fetch(source, {signal, cache:"default"}), 12000, "Conexão lenta");
         if (!response.ok) throw new Error("HTTP " + response.status);
-        const bytes = await this.waitFor(response.arrayBuffer(), 30000, "Download incompleto");
+        const bytes = await this.waitFor(response.arrayBuffer(), 18000, "Download incompleto");
         this.assertCurrent(id);
         if (!bytes.byteLength) throw new Error("Arquivo vazio");
-        this.encoded = new Blob([bytes], {type:"audio/mpeg"});
-        const decoded = await this.waitFor(ctx.decodeAudioData(bytes), 12000, "Não foi possível decodificar MP3");
+        this.encoded = new Blob([bytes], {type:source.pathname.endsWith(".m4a") ? "audio/mp4" : "audio/mpeg"});
+        const decoded = await this.waitFor(ctx.decodeAudioData(bytes), 8000, "Não foi possível decodificar áudio");
         this.assertCurrent(id);
         this.buffer = decoded;
         this._duration = decoded.duration;
@@ -221,6 +225,16 @@ class PortfolioAudio extends EventTarget {
         this.loading = false;
         this._paused = true;
         this.native.pause();
+        if (this.preferred !== this._src) {
+          this.preferred = this._src;
+          this.mode = "buffer";
+          this.native.removeAttribute("src");
+          this.native.load();
+          if (this.blobURL) URL.revokeObjectURL(this.blobURL);
+          this.blobURL = "";
+          this.encoded = null;
+          this.buffer = null;
+        }
         this.emit("error");
         this.emit("pause");
         throw this.error;
@@ -231,7 +245,7 @@ class PortfolioAudio extends EventTarget {
     this.assertCurrent(id);
     this.mode = "native";
     if (this.encoded && !this.blobURL) this.blobURL = URL.createObjectURL(this.encoded);
-    const path = this.blobURL || new URL(this._src, location.href).href;
+    const path = this.blobURL || new URL(this.preferred || this._src, location.href).href;
     if (this.native.src !== path) {
       this.native.src = path;
       this.native.load();
