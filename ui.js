@@ -241,7 +241,7 @@ if ("mediaSession" in navigator) {
     previoustrack: () => advance(-1),
     nexttrack: () => advance(1),
     play: () => attempt(),
-    pause: () => audio.pause(),
+    pause: () => { cancelPlayback(); audio.pause(); },
     seekto: (e) => {
       audio.currentTime = e.seekTime;
     },
@@ -280,7 +280,7 @@ function beginPlayback() {
     audio.volume = Number((store.volume = 0.28));
     if ($("#level")) $("#level").value = audio.volume;
   }
-  attempt();
+  attempt({ reload: blocked && playbackFailure !== "gesture" });
 }
 
 // Keep Start search above the on-screen keyboard without moving the desktop.

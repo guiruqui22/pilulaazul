@@ -182,8 +182,7 @@ function unfront(w, closed, animated = false) {
 
   if (closed) {
     if (w.id === "music") {
-      blocked = false;
-      showSound();
+      cancelPlayback();
       audio.pause();
     }
     w.remove();
@@ -381,7 +380,7 @@ function sleep(type) {
   $("#buddy").hidden = true;
   menu.hidden = true;
   context.hidden = true;
-  if (type !== "saveScreen") audio.pause();
+  if (type !== "saveScreen") { cancelPlayback(); audio.pause(); }
   if (type === "lock") return showLogin();
   if (type === "off") $("#desktop").inert = true;
   veil.hidden = false;
@@ -527,6 +526,7 @@ document.addEventListener("click", async (e) => {
   if (song != null) {
     listening.length = upcoming.length = 0;
     if (audio.muted) setMuted(false);
+    if (!audio.volume) audio.volume = Number((store.volume = 0.28));
     started = true;
 
     return playTrack(Number(song));
@@ -627,9 +627,10 @@ document.addEventListener("click", async (e) => {
       break;
     case "play":
       started = true;
-      if (audio.paused) {
+      if (audio.paused || blocked || audio.muted) {
         beginPlayback();
       } else {
+        cancelPlayback();
         audio.pause();
       }
       break;
@@ -863,7 +864,7 @@ shell();
 prefs();
 resetIdle();
 setInterval(tick, 1000);
-audio.src = "assets/" + songs[track][0] + ".mp3";
+audio.src = songSource();
 showLogin();
 loadQueue();
 githubUpdate();

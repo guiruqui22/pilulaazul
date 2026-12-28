@@ -1,4 +1,9 @@
 const audio = $("#audio");
+// Keep the original local files; version the URL to clear stale mobile media caches.
+function songSource(index = track, retry = false) {
+  const path = "assets/" + songs[index][0] + ".mp3?v=8-audio-20261228";
+  return retry ? path + "&retry=" + Date.now() : path;
+}
 // Extra files may be present in the static site but absent from a local export.
 // Keep the same queue indexes in both copies, even in shuffle mode.
 const available = new Set([0, 1, 2, 3]);
@@ -18,7 +23,7 @@ async function loadQueue() {
   for (const i of results) if (i >= 0) available.add(i);
   if (!available.has(track)) {
     track = 0;
-    audio.src = "assets/" + songs[track][0] + ".mp3";
+    audio.src = songSource();
     mediaInfo();
     if (started && !audio.muted) attempt();
   }
@@ -296,13 +301,14 @@ function speaker() {
 }
 function paintPlayer() {
   if (!$("#play")) return;
-  $("#play").classList.toggle("playing", !audio.paused);
-  $(".cd").classList.toggle("spinning", !audio.paused);
+  const playing = !audio.paused && !blocked;
+  $("#play").classList.toggle("playing", playing);
+  $(".cd").classList.toggle("spinning", playing);
   $("#elapsed").textContent = time(audio.currentTime);
   $("#seek").value = audio.currentTime;
   $("#play").setAttribute(
     "aria-label",
-    audio.paused ? t("Tocar", "Play") : t("Pausar", "Pause"),
+    playing ? t("Pausar", "Pause") : t("Tocar", "Play"),
   );
   $("#music").style.setProperty(
     "--progress",
@@ -316,7 +322,7 @@ function paintPlayer() {
 function playTrack(i) {
   track = (i + songs.length) % songs.length;
   store.track = track;
-  audio.src = "assets/" + songs[track][0] + ".mp3";
+  audio.src = songSource();
   if ($("#music")) {
     const prior = document.activeElement;
     const control = prior?.dataset.do;
