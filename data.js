@@ -118,6 +118,10 @@ const songs = [
     "Secret Potion, Lofi Beats To Chill Study Sleep",
     163,
   ],
+  ["j1gggs-ipanema", "the cat from ipanema", "j1gggs", 99],
+  ["cat-corp-office", "Online Office V4.20", "猫 シ Corp.", 98],
+  ["strxwberrymilk-earth", "Earth, As We Know It", "strxwberrymilk", 87],
+  ["tsundere-morning-alarm", "Morning Alarm", "Tsundere Twintails", 51],
 ];
 const apps = {
   home: [15, "pilulaazul", "pilulaazul"],
