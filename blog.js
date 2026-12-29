@@ -1,7 +1,6 @@
 // Blog for the desktop. Credentials live only in a short-lived Firebase Auth
 // instance. The Realtime Database rules make the authorization decision.
 (() => {
-  const AUTHOR = "guiruqui2+pilulaazul@gmail.com";
   const ROOT = "pilulaazulBlog";
   const PAGE = 6;
   apps.blog = ["diary", "Blog", "Blog"];
@@ -40,8 +39,8 @@
         });
         return { rows: list.slice(0, PAGE), more: list.length > PAGE };
       },
-      async login(password) {
-        await authSdk.signInWithEmailAndPassword(auth, AUTHOR, password);
+      async login(email, password) {
+        await authSdk.signInWithEmailAndPassword(auth, email, password);
         // This path is readable only by the UID authorized in the rules.
         await sdk.get(at("autor"));
       },
@@ -227,6 +226,7 @@
       this.render(`<form class="blogGate">
         <header>${art("felipe")}<div><h2>${t("Nova postagem", "New post")}</h2>
         <span>${mark("lock", 14)} ${t("Acesso do autor", "Author sign-in")} · Felipe</span></div></header>
+        <label>${t("E-mail", "Email")}<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
         <label>${t("Senha", "Password")}<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
         <div role="status"></div>${this.actions(t("Entrar", "Sign in"))}</form>`);
       this.querySelector("input").focus({ preventScroll: true });
@@ -333,7 +333,7 @@
         try {
           client = await openClient(true);
           if (!form.isConnected) return;
-          const pending = client.login(field.value);
+          const pending = client.login(form.elements.email.value.trim(), field.value);
           field.value = "";
           await pending;
           if (!form.isConnected) return;
@@ -349,7 +349,7 @@
               "auth/wrong-password",
               "auth/user-not-found",
             ].includes(err.code)
-              ? t("Senha incorreta.", "Incorrect password.")
+              ? t("E-mail ou senha incorretos.", "Incorrect email or password.")
               : err.code === "auth/too-many-requests"
                 ? t(
                     "Muitas tentativas. Aguarde um pouco.",
